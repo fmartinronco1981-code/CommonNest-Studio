@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CommonNest Studio · v1.2</title><meta name="theme-color" content="#102f4a">
+<title>CommonNest Studio · v1.3</title><meta name="theme-color" content="#102f4a">
 <style>
 *{box-sizing:border-box}html{overflow-x:hidden}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 15% -10%,#315f83 0,transparent 60%),linear-gradient(180deg,#183a56,#274b68 45%,#1d3d59);color:#17324a;padding-bottom:42px;min-height:100vh}
 #topbar{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,#123650,#0e2c44);box-shadow:0 5px 0 rgba(5,25,42,.55),0 14px 28px rgba(0,0,0,.28)}
@@ -28,7 +28,7 @@ label{font-weight:850;font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;a
 .subbar{position:sticky;top:62px;z-index:50}.urba{border-top:1px solid #c9deee;padding:13px 0}.urba:first-of-type{border-top:0}.empty{text-align:center;padding:24px 14px}.activity p{margin:7px 0}
 @media(max-width:640px){main{padding:10px}.card{padding:14px;border-radius:17px}h1{font-size:24px}.subtitle{display:none}header{padding:9px 12px}.logo{font-size:19px}.subbar{top:52px}input,select,textarea{font-size:16px}button{min-height:48px;padding:11px 13px}.actions button{flex:1 1 140px}}
 </style></head><body>
-<div id="topbar"><header><div><div class="logo">Common<span>Nest</span> Studio</div><div class="subtitle">Solo desarrollador · crear urbanizaciones sin tocar código</div></div><span class="badge">v1.2</span></header></div>
+<div id="topbar"><header><div><div class="logo">Common<span>Nest</span> Studio</div><div class="subtitle">Solo desarrollador · crear urbanizaciones sin tocar código</div></div><span class="badge">v1.3</span></header></div>
 <main id="app"><section class="card"><h1>Cargando…</h1></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -168,7 +168,7 @@ function render(){
    ${(f.contact_name||f.email||f.phone)?`<p class="muted">${esc(f.contact_name||"")} ${esc(f.email||"")} ${esc(f.phone||"")}</p>`:""}
    <div class="firmmeta"><span class="pill count">${urbas.length} urbanización${urbas.length===1?"":"es"}</span>
    ${published?`<span class="pill free">${published} publicada${published===1?"":"s"}</span>`:""}
-   ${drafts?`<span class="pill pending">${drafts} borrador${drafts===1?"":"es"}</span>`:""}</div>
+   ${drafts?`<span class="pill pending">${drafts} borrador${drafts===1?"":"es"}</span>`:""}${(()=>{const n=(state.requests||[]).filter(r=>r.firm_id===f.id&&r.status!=="published").length;return n?`<span class="pill pending">${n} solicitud${n===1?"":"es"} recibida${n===1?"":"s"}</span>`:""})()}</div>
    <div class="actions"><button class="green" onclick="openFirm('${f.id}')">Urbanizaciones</button>
    <button class="soft" onclick="editFirm('${f.id}')">Editar</button></div></article>`;
  }).join("");
@@ -178,6 +178,9 @@ function render(){
   <button class="green" onclick="editFirm()">Nueva administración</button></section>
   ${firms?`<section class="firmgrid">${firms}</section>`
    :'<section class="card notice empty"><h2>Empieza creando una administración</h2><p class="muted">Después entrarás en ella para crear sus urbanizaciones.</p></section>'}
+  <section class="card"><h2>Solicitudes recibidas</h2>
+  ${(()=>{const reqs=state.requests||[];return reqs.length?reqs.map(r=>{const orphan=!r.firm_id||!state.firms.some(f=>f.id===r.firm_id);return `<div class="urba row"><div class="grow"><b>${esc(r.name)}</b><br><span class="pill ${r.status==="published"?"free":"pending"}">${reqStatus(r.status)}</span> <span class="muted">${orphan?"Sin administración asignada":esc(firmName(r.firm_id))} · ${esc(r.requester_email||"")} · ${esc(new Date(r.created_at).toLocaleString("es-ES"))}</span></div><button class="soft" onclick="viewRequest('${r.id}')">Ver datos</button>${r.studio_urbanisation_id?`<button onclick="openEditor('${r.studio_urbanisation_id}')">Abrir borrador</button>`:orphan?`<select id="assignFirm-${r.id}"><option value="">Asignar a…</option>${state.firms.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("")}</select><button class="green" onclick="assignRequestFirm('${r.id}')">Asignar</button>`:`<button class="green" onclick="convertRequest('${r.id}')">Convertir en borrador</button>`}</div>`}).join(""):'<p class="muted">Sin solicitudes. Cuando un administrador envíe una desde CommonNest aparecerá aquí, sea de la administración que sea.</p>'})()}
+  </section>
   <section class="card activity"><h2>Actividad reciente</h2>${state.audit.slice(0,8).map(a=>
    `<p class="muted">${esc(new Date(a.created_at).toLocaleString("es-ES"))} · ${esc(a.action)} · ${esc(a.actor_email)}</p>`).join("")||'<p class="muted">Sin actividad.</p>'}</section>`;
 }
@@ -228,7 +231,7 @@ function renderFirm(firmId){
 }
 function viewRequest(id){const r=(state.requests||[]).find(x=>x.id===id);if(!r)return;
  modal(`<h2>${esc(r.name)}</h2><p><span class="pill ${r.status==="published"?"free":"pending"}">${reqStatus(r.status)}</span></p>
- <p><b>Administración:</b> ${esc(firmName(r.firm_id))}<br><b>Dirección:</b> ${esc(r.address||"—")}<br>
+ <p><b>Administración:</b> ${r.firm_id&&state.firms.some(f=>f.id===r.firm_id)?esc(firmName(r.firm_id)):"Sin administración asignada (asígnala en Solicitudes recibidas)"}<br><b>Dirección:</b> ${esc(r.address||"—")}<br>
  <b>Contacto:</b> ${esc(r.contact_name||"—")} · ${esc(r.contact_email||"—")} · ${esc(r.contact_phone||"—")}<br>
  <b>Viviendas aprox.:</b> ${r.homes_approx??"—"}<br><b>Enviada por:</b> ${esc(r.requester_email||"—")}</p>
  <h3>Zonas</h3><div class="preview rulesText">${esc(r.zones_text||"—")}</div>
@@ -238,7 +241,8 @@ function viewRequest(id){const r=(state.requests||[]).find(x=>x.id===id);if(!r)r
  <div class="row"><button class="soft grow" onclick="closeModal()">Cerrar</button>
  ${r.studio_urbanisation_id?`<button class="green grow" onclick="closeModal();openEditor('${r.studio_urbanisation_id}')">Abrir borrador</button>`
    :`<button class="green grow" onclick="convertRequest('${r.id}')">Convertir en borrador</button>`}</div>`)}
-async function convertRequest(id){try{const urbaId=await rpc("studio_convert_request",{p_request:id});
+async function assignRequestFirm(id){const sel=$("assignFirm-"+id);if(!sel||!sel.value)return toast("Elige la administración");try{await rpc("studio_assign_request_firm",{p_request:id,p_firm:sel.value});await loadState();render();toast("Solicitud asignada")}catch(e){toast(errText(e))}}
+async function convertRequest(id){const r=(state.requests||[]).find(x=>x.id===id);if(r&&(!r.firm_id||!state.firms.some(f=>f.id===r.firm_id)))return toast("Asigna primero la solicitud a una administración");try{const urbaId=await rpc("studio_convert_request",{p_request:id});
  closeModal();await loadState();openEditor(urbaId);toast("Solicitud convertida en borrador pre-rellenado")}catch(e){toast(errText(e))}}
 async function addFirmMember(firmId){const email=$("firmMemberEmail").value.trim();if(!email)return toast("Pon el correo del administrador");
  try{const r=await rpc("studio_save_firm_member",{p_firm:firmId,p_email:email});await loadState();render();
