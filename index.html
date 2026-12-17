@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CommonNest Studio · v1.4</title><meta name="theme-color" content="#102f4a">
+<title>CommonNest Studio · v1.5</title><meta name="theme-color" content="#102f4a">
 <style>
 *{box-sizing:border-box}html{overflow-x:hidden}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 15% -10%,#315f83 0,transparent 60%),linear-gradient(180deg,#183a56,#274b68 45%,#1d3d59);color:#17324a;padding-bottom:42px;min-height:100vh}
 #topbar{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,#123650,#0e2c44);box-shadow:0 5px 0 rgba(5,25,42,.55),0 14px 28px rgba(0,0,0,.28)}
@@ -28,12 +28,13 @@ label{font-weight:850;font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;a
 .subbar{position:sticky;top:62px;z-index:50}.urba{border-top:1px solid #c9deee;padding:13px 0}.urba:first-of-type{border-top:0}.empty{text-align:center;padding:24px 14px}.activity p{margin:7px 0}
 @media(max-width:640px){main{padding:10px}.card{padding:14px;border-radius:17px}h1{font-size:24px}.subtitle{display:none}header{padding:9px 12px}.logo{font-size:19px}.subbar{top:52px}input,select,textarea{font-size:16px}button{min-height:48px;padding:11px 13px}.actions button{flex:1 1 140px}}
 </style></head><body>
-<div id="topbar"><header><div><div class="logo">Common<span>Nest</span> Studio</div><div class="subtitle">Solo desarrollador · crear urbanizaciones sin tocar código</div></div><span class="badge">v1.4</span></header></div>
+<div id="topbar"><header><div><div class="logo">Common<span>Nest</span> Studio</div><div class="subtitle">Solo desarrollador · crear urbanizaciones sin tocar código</div></div><span class="badge">v1.5</span></header></div>
 <main id="app"><section class="card"><h1>Cargando…</h1></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const APP_CONFIG={backendUrl:"https://jstyfpoqjfpoanptdalu.supabase.co",publicKey:"sb_publishable_dxh_M8NUmREmgulbSHfaQQ_uUglCFgf"};
 const sb=window.supabase.createClient(APP_CONFIG.backendUrl,APP_CONFIG.publicKey);
+const COMMONNEST_URL="https://escalonia.vercel.app";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>crypto.randomUUID();
@@ -78,7 +79,7 @@ function normalizeConfig(c,managerEmail=""){
   delete z.lightsFrom;delete z.lightsFeePerHour;
   z.hourExtras.forEach(x=>{x.id??=uid();x.type=x.type==="percent"?"percent":"fixed";x.value=+x.value||0;x.label=x.label||"Extra";x.days=Array.isArray(x.days)&&x.days.length?x.days:[0,1,2,3,4,5,6]});
  });
- c.adminEmail=managerEmail||c.adminEmail||"";
+ c.adminEmail="";
  delete c.fee;delete c.deposit;delete c.allowedDays;
  return syncRules(c);
 }
@@ -200,8 +201,11 @@ function render(){
   <button class="green" onclick="editFirm()">Nueva administración</button></section>
   ${firms?`<section class="firmgrid">${firms}</section>`
    :'<section class="card notice empty"><h2>Empieza creando una administración</h2><p class="muted">Después entrarás en ella para crear sus urbanizaciones.</p></section>'}
+  <section class="card"><div class="row"><h2 class="grow">Administradores</h2><button class="green" onclick="editFirmAdmin()">Añadir administrador</button></div>
+  ${(state.firm_members||[]).length?(state.firm_members||[]).map(m=>adminRowHtml(m,true)).join(""):'<p class="muted">Sin administradores.</p>'}
+  </section>
   <section class="card"><h2>Solicitudes recibidas</h2>
-  ${(()=>{const reqs=state.requests||[];return reqs.length?reqs.map(r=>{const orphan=!r.firm_id||!state.firms.some(f=>f.id===r.firm_id);return `<div class="urba row"><div class="grow"><b>${esc(r.name)}</b><br><span class="pill ${r.status==="published"?"free":"pending"}">${reqStatus(r.status)}</span> <span class="muted">${orphan?"Sin administración asignada":esc(firmName(r.firm_id))} · ${esc(r.requester_email||"")} · ${esc(new Date(r.created_at).toLocaleString("es-ES"))}</span></div><button class="soft" onclick="viewRequest('${r.id}')">Ver datos</button>${r.studio_urbanisation_id?`<button onclick="openEditor('${r.studio_urbanisation_id}')">Abrir borrador</button>`:orphan?`<select id="assignFirm-${r.id}"><option value="">Asignar a…</option>${state.firms.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("")}</select><button class="green" onclick="assignRequestFirm('${r.id}')">Asignar</button>`:`<button class="green" onclick="convertRequest('${r.id}')">Convertir en borrador</button>`}</div>`}).join(""):'<p class="muted">Sin solicitudes. Cuando un administrador envíe una desde CommonNest aparecerá aquí, sea de la administración que sea.</p>'})()}
+  ${(()=>{const reqs=(state.requests||[]).filter(r=>r.status!=="published");return reqs.length?reqs.map(r=>{const orphan=!r.firm_id||!state.firms.some(f=>f.id===r.firm_id);return `<div class="urba row"><div class="grow"><b>${esc(r.name)}</b><br><span class="pill ${r.status==="published"?"free":"pending"}">${reqStatus(r.status)}</span> <span class="muted">${orphan?"Sin administración asignada":esc(firmName(r.firm_id))} · ${esc(r.requester_email||"")} · ${esc(new Date(r.created_at).toLocaleString("es-ES"))}</span></div><button class="soft" onclick="viewRequest('${r.id}')">Ver datos</button>${r.studio_urbanisation_id?`<button onclick="openEditor('${r.studio_urbanisation_id}')">Abrir borrador</button>`:orphan?`<select id="assignFirm-${r.id}"><option value="">Asignar a…</option>${state.firms.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("")}</select><button class="green" onclick="assignRequestFirm('${r.id}')">Asignar</button>`:`<button class="green" onclick="convertRequest('${r.id}')">Convertir en borrador</button>`}</div>`}).join(""):'<p class="muted">Sin solicitudes. Cuando un administrador envíe una desde CommonNest aparecerá aquí, sea de la administración que sea.</p>'})()}
   </section>
   <section class="card activity"><h2>Actividad reciente</h2>${state.audit.slice(0,8).map(a=>
    `<p class="muted">${esc(new Date(a.created_at).toLocaleString("es-ES"))} · ${esc(a.action)} · ${esc(a.actor_email)}</p>`).join("")||'<p class="muted">Sin actividad.</p>'}</section>`;
@@ -222,11 +226,11 @@ function renderFirm(firmId){
   <button class="soft" onclick="linkExisting('${f.id}')">Vincular comunidad existente</button></div>
   ${urbas.length?urbas.map(u=>`<div class="urba row"><div class="grow"><b>${esc(u.name)}</b><br>
    <span class="pill ${u.status==="published"?"free":"pending"}">${u.status==="published"?"Publicada v"+u.published_version:"Borrador sin publicar"}</span>
-   ${u.manager_email?`<span class="muted"> Admin: ${esc(u.manager_email)}</span>`:""}</div>
+</div>
    <button onclick="openEditor('${u.id}')">Abrir</button></div>`).join("")
    :'<div class="empty"><h2>Sin urbanizaciones todavía</h2><p class="muted">Crea la primera o vincula una comunidad que ya exista en CommonNest.</p></div>'}
   <section class="card"><h2>Solicitudes de urbanización</h2>
-   ${(()=>{const reqs=(state.requests||[]).filter(r=>r.firm_id===firmId);
+   ${(()=>{const reqs=(state.requests||[]).filter(r=>r.firm_id===firmId&&r.status!=="published");
      return reqs.length?reqs.map(r=>`<div class="urba row"><div class="grow"><b>${esc(r.name)}</b><br>
       <span class="pill ${r.status==="published"?"free":"pending"}">${reqStatus(r.status)}</span>
       <span class="muted"> ${esc(r.address||"")} · ${esc(r.requester_email||"")}</span></div>
@@ -241,13 +245,13 @@ function renderFirm(firmId){
      return `<div class="urba row"><div class="grow"><b>${esc(u?.name||"Urbanización")}</b><br><span class="muted">${esc(x.status)} · inicio ${esc(x.starts_on)} · renovación ${esc(x.renews_on)}</span></div><b>${money(x.amount_year)}/año</b></div>`}).join("")
      :'<p class="muted">Cada urbanización publicada añade su propia anualidad.</p>'}
   </section>
-  <section class="card"><h2>Administradores que pueden solicitar</h2>
-   <p class="muted">Estos correos pueden enviar solicitudes para ${esc(f.name)} desde CommonNest. No pueden publicar.</p>
+  <section class="card"><div class="row"><h2 class="grow">Administradores</h2><button class="green" onclick="editFirmAdmin('${firmId}')">Añadir administrador</button></div>
    ${(()=>{const ms=(state.firm_members||[]).filter(m=>m.firm_id===firmId);
-     return ms.length?ms.map(m=>`<div class="urba row"><div class="grow"><b>${esc(m.email)}</b><br><span class="muted">${m.user_id?"Cuenta vinculada":"Todavía sin cuenta con ese correo"}</span></div><button class="danger" onclick="removeFirmMember('${m.id}')">Quitar</button></div>`).join("")
-      :'<p class="muted">Ninguno vinculado todavía.</p>'})()}
-   <label>Correo del administrador</label><input id="firmMemberEmail" type="email" placeholder="administracion@…">
-   <button class="green" onclick="addFirmMember('${firmId}')">Vincular administrador</button>
+     return ms.length?ms.map(m=>adminRowHtml(m,false)).join(""):'<p class="muted">Sin administradores.</p>'})()}
+  </section>
+  <section class="card err"><h2>Eliminar administración</h2>
+   <p class="muted">Solo se puede eliminar si no tiene urbanizaciones publicadas, comunidades reales ni anualidades. Los borradores/solicitudes de prueba se borran solo si lo confirmas expresamente.</p>
+   <button class="danger" onclick="deleteFirmDialog('${firmId}')">Eliminar administración</button>
   </section>
  </section>`;
 }
@@ -266,11 +270,90 @@ function viewRequest(id){const r=(state.requests||[]).find(x=>x.id===id);if(!r)r
 async function assignRequestFirm(id){const sel=$("assignFirm-"+id);if(!sel||!sel.value)return toast("Elige la administración");try{await rpc("studio_assign_request_firm",{p_request:id,p_firm:sel.value});await loadState();render();toast("Solicitud asignada")}catch(e){toast(errText(e))}}
 async function convertRequest(id){const r=(state.requests||[]).find(x=>x.id===id);if(r&&(!r.firm_id||!state.firms.some(f=>f.id===r.firm_id)))return toast("Asigna primero la solicitud a una administración");try{const urbaId=await rpc("studio_convert_request",{p_request:id});
  closeModal();await loadState();openEditor(urbaId);toast("Solicitud convertida en borrador pre-rellenado")}catch(e){toast(errText(e))}}
-async function addFirmMember(firmId){const email=$("firmMemberEmail").value.trim();if(!email)return toast("Pon el correo del administrador");
- try{const r=await rpc("studio_save_firm_member",{p_firm:firmId,p_email:email});await loadState();render();
- toast(r.linked_account?"Administrador vinculado":"Correo vinculado. Podrá solicitar cuando entre con ese correo")}catch(e){toast(errText(e))}}
-async function removeFirmMember(id){if(!confirm("¿Quitar a este administrador de la administración?"))return;
- try{await rpc("studio_remove_firm_member",{p_member:id});await loadState();render();toast("Administrador desvinculado")}catch(e){toast(errText(e))}}
+function adminStatus(m){return m.status==="inactive"?"Desactivado":m.user_id?"Dentro":"Invitado, sin entrar"}
+function adminRowHtml(m,showFirm){
+ return `<div class="urba row"><div class="grow"><b>${esc(m.full_name||m.email)}</b>${m.full_name?`<br><span class="muted">${esc(m.email)}</span>`:""}<br>
+ <span class="pill ${m.status==="inactive"?"pending":m.user_id?"free":"pending"}">${adminStatus(m)}</span>${showFirm?` <span class="muted">${esc(firmName(m.firm_id))}</span>`:""}</div>
+ <button class="soft" onclick="editFirmAdmin('${m.firm_id}','${m.id}')">Editar</button>
+ ${m.status!=="inactive"?`<button class="soft" onclick="inviteFirmAdmin('${m.id}')">${m.user_id?"Reenviar invitación":"Invitación"}</button>`:""}
+ <button class="soft" onclick="setFirmAdminActive('${m.id}',${m.status==="inactive"?"true":"false"})">${m.status==="inactive"?"Reactivar":"Desactivar"}</button>
+ <button class="danger" onclick="removeFirmMember('${m.id}')">Eliminar acceso</button></div>`}
+function editFirmAdmin(firmId,memberId){
+ const m=(state.firm_members||[]).find(x=>x.id===memberId)||{full_name:"",email:"",firm_id:firmId||state.firms[0]?.id||"",status:"active"};
+ if(!state.firms.length)return toast("Crea primero una administración");
+ modal(`<h2>${memberId?"Editar":"Añadir"} administrador</h2>
+  <label>Nombre</label><input id="admName" value="${esc(m.full_name||"")}">
+  <label>Correo</label><input id="admEmail" type="email" value="${esc(m.email||"")}">
+  <label>Administración</label><select id="admFirm">${state.firms.map(f=>`<option value="${f.id}" ${f.id===m.firm_id?"selected":""}>${esc(f.name)}</option>`).join("")}</select>
+  <label>Estado</label><select id="admStatus"><option value="active" ${m.status!=="inactive"?"selected":""}>Activo</option><option value="inactive" ${m.status==="inactive"?"selected":""}>Desactivado</option></select>
+  <div class="row"><button class="green" onclick="saveFirmAdmin('${memberId||""}')">${memberId?"Guardar":"Crear e invitar"}</button>
+  <button class="soft" onclick="closeModal()">Cancelar</button></div>`);
+}
+async function saveFirmAdmin(memberId){
+ const email=$("admEmail").value.trim().toLowerCase();
+ if(!email.includes("@"))return toast("Pon un correo válido");
+ try{const r=await rpc("studio_save_firm_admin",{p_member:memberId||null,p_firm:$("admFirm").value,
+  p_name:$("admName").value.trim(),p_email:email,p_status:$("admStatus").value});
+  closeModal();await loadState();render();
+  if(r?.invite_token)showAdminInvite(r);else toast("Administrador guardado");
+ }catch(e){toast(errText(e))}
+}
+function adminInviteLink(token){return COMMONNEST_URL+"#admin="+token}
+function showAdminInvite(r){
+ const link=adminInviteLink(r.invite_token);
+ const msg="Hola, te he dado acceso como administrador de "+(r.firm_name||"tu administración")+" en CommonNest. Abre este enlace y crea tu contraseña con tu correo: "+link;
+ modal(`<h2>Invitación de administrador</h2>
+  <p><b>${esc(r.email||"")}</b> · ${esc(r.firm_name||"")}</p>
+  <p class="muted">El correo automático a terceros aún no está activo hasta verificar el dominio. Copia el enlace o envíalo por WhatsApp. Caduca en 14 días y al regenerarlo el anterior deja de valer.</p>
+  <label>Enlace</label><input id="admInviteLink" readonly value="${esc(link)}">
+  <div class="row"><button class="green" onclick="copyAdminInvite()">Copiar enlace</button>
+  <button class="soft" onclick="whatsAppAdminInvite()">WhatsApp</button>
+  <button class="soft" onclick="closeModal()">Cerrar</button></div>`);
+ window._admInviteMsg=msg;
+}
+async function copyAdminInvite(){const link=$("admInviteLink").value;
+ try{await navigator.clipboard.writeText(link);toast("Enlace copiado")}catch(e){prompt("Copia el enlace:",link)}}
+function whatsAppAdminInvite(){window.open("https://wa.me/?text="+encodeURIComponent(window._admInviteMsg||$("admInviteLink").value),"_blank")}
+async function inviteFirmAdmin(id){
+ try{const r=await rpc("studio_invite_firm_admin",{p_member:id});await loadState();render();showAdminInvite(r)}
+ catch(e){toast(errText(e))}
+}
+async function setFirmAdminActive(id,active){
+ try{await rpc("studio_set_firm_admin_active",{p_member:id,p_active:active});await loadState();render();
+ toast(active?"Administrador reactivado":"Administrador desactivado")}catch(e){toast(errText(e))}
+}
+async function removeFirmMember(id){
+ const m=(state.firm_members||[]).find(x=>x.id===id);
+ if(!confirm("¿Eliminar el acceso de "+(m?.email||"este administrador")+"? No se borran urbanizaciones ni datos."))return;
+ try{await rpc("studio_delete_firm_admin",{p_member:id});await loadState();render();toast("Acceso eliminado")}
+ catch(e){toast(errText(e))}
+}
+function deleteFirmDialog(firmId){
+ const f=state.firms.find(x=>x.id===firmId);if(!f)return;
+ const urbas=state.urbanisations.filter(u=>u.firm_id===firmId);
+ const published=urbas.filter(u=>u.status==="published"||u.community_id).length;
+ const drafts=urbas.length-published;
+ const reqs=(state.requests||[]).filter(r=>r.firm_id===firmId&&r.status!=="published").length;
+ const subs=firmSubs(firmId).length;
+ const blocked=published>0||subs>0;
+ modal(`<h2>Eliminar administración</h2>
+  <p><b>${esc(f.name)}</b></p>
+  <p>Publicadas/comunidades reales: <b>${published}</b><br>Borradores: <b>${drafts}</b><br>Solicitudes pendientes: <b>${reqs}</b><br>Anualidades: <b>${subs}</b></p>
+  ${blocked?'<p><b>No se puede eliminar:</b> tiene datos reales o anualidades. No se borrará nada.</p>':`
+  ${(drafts||reqs)?`<label><input type="checkbox" id="delFirmDrafts" style="width:auto"> Borrar también esos borradores y solicitudes de prueba</label>`:""}
+  <label>Escribe el nombre exacto para confirmar</label><input id="delFirmName" placeholder="${esc(f.name)}">`}
+  <div class="row">${blocked?"":`<button class="danger" onclick="deleteFirm('${firmId}')">Eliminar definitivamente</button>`}
+  <button class="soft" onclick="closeModal()">Cancelar</button></div>`);
+}
+async function deleteFirm(firmId){
+ const f=state.firms.find(x=>x.id===firmId);
+ const typed=$("delFirmName")?.value||"";
+ if(typed!==f.name)return toast("Escribe el nombre exacto de la administración");
+ const delDrafts=!!$("delFirmDrafts")?.checked;
+ try{await rpc("studio_delete_firm",{p_firm:firmId,p_confirm_name:typed,p_delete_drafts:delDrafts});
+  closeModal();view={name:"home"};await loadState();render();toast("Administración eliminada")}
+ catch(e){toast(errText(e))}
+}
 
 function modal(html){const m=document.createElement("div");m.className="modal";m.id="modal";
  m.innerHTML=`<div class="sheet">${html}</div>`;document.body.appendChild(m)}
@@ -280,18 +363,31 @@ function editFirm(id){
  modal(`<h2>${id?"Editar":"Nueva"} administración</h2>
   <label>Nombre</label><input id="fName" value="${esc(f.name)}">
   <label>Persona de contacto</label><input id="fContact" value="${esc(f.contact_name||"")}">
-  <label>Correo</label><input id="fEmail" type="email" value="${esc(f.email||"")}">
+  ${id?`<label>Correo de contacto</label><input id="fEmail" type="email" value="${esc(f.email||"")}">`:`<label>Nombre del administrador</label><input id="fAdminName" placeholder="Nombre y apellidos">
+  <label>Correo del administrador</label><input id="fAdminEmail" type="email" placeholder="administracion@…">`}
   <label>Teléfono</label><input id="fPhone" value="${esc(f.phone||"")}">
   <label>Notas</label><textarea id="fNotes" rows="3">${esc(f.notes||"")}</textarea>
-  <div class="row"><button class="green" onclick="saveFirm('${id||""}')">Guardar</button>
+  <div class="row"><button class="green" onclick="saveFirm('${id||""}')">${id?"Guardar":"Crear e invitar"}</button>
   <button class="soft" onclick="closeModal()">Cancelar</button></div>`);
 }
-async function saveFirm(id){try{const r=await rpc("studio_save_firm",{p_id:id||null,p_name:$("fName").value,
- p_contact:$("fContact").value,p_email:$("fEmail").value,p_phone:$("fPhone").value,p_notes:$("fNotes").value});
- closeModal();await loadState();
- const newId=!id&&(typeof r==="string"?r:r?.id);
- if(newId&&state.firms.some(f=>f.id===newId))view={name:"firm",firmId:newId};
- render();toast("Administración guardada")}catch(e){toast(errText(e))}}
+async function saveFirm(id){
+ try{
+  if(!id){
+   const email=$("fAdminEmail").value.trim().toLowerCase();
+   if(!email.includes("@"))return toast("Pon el correo del administrador");
+   const r=await rpc("studio_create_firm_with_admin",{p_name:$("fName").value,p_contact:$("fContact").value,
+    p_phone:$("fPhone").value,p_notes:$("fNotes").value,p_admin_name:$("fAdminName").value.trim(),p_admin_email:email});
+   closeModal();await loadState();
+   if(r?.firm_id&&state.firms.some(f=>f.id===r.firm_id))view={name:"firm",firmId:r.firm_id};
+   render();
+   if(r?.invite_token)showAdminInvite(r);else toast("Administración creada");
+   return;
+  }
+  await rpc("studio_save_firm",{p_id:id,p_name:$("fName").value,p_contact:$("fContact").value,
+   p_email:$("fEmail").value,p_phone:$("fPhone").value,p_notes:$("fNotes").value});
+  closeModal();await loadState();render();toast("Administración guardada");
+ }catch(e){toast(errText(e))}
+}
 function newUrba(firmId){
  const others=state.urbanisations;
  modal(`<h2>Nueva urbanización</h2><p class="muted">En ${esc(firmName(firmId))}. Nace como borrador: ningún vecino la ve hasta que publiques.</p>
@@ -301,7 +397,6 @@ function newUrba(firmId){
   ${others.length?`<label>O clonar configuración de…</label><select id="uClone"><option value="">No clonar, usar plantilla</option>
    ${others.map(u=>`<option value="${u.id}">${esc(u.name)} (${esc(firmName(u.firm_id))})</option>`).join("")}</select>
    <p class="muted">Clonar copia zonas, precios y normas. Nunca vecinos, reservas ni pagos.</p>`:""}
-  <label>Correo del administrador de la urbanización</label><input id="uManager" type="email" placeholder="admin@administracion.es">
   <div class="row"><button class="green" onclick="createUrba('${firmId}')">Crear borrador</button>
   <button class="soft" onclick="closeModal()">Cancelar</button></div>`);
 }
@@ -311,7 +406,7 @@ async function createUrba(firmId){
  let cfg;
  if(cloneId){const src=state.urbanisations.find(u=>u.id===cloneId);cfg=cloneConfig(src.draft_config,name)}
  else cfg=templateConfig($("uTpl").value,name);
- try{const id=await rpc("studio_create_urbanisation",{p_firm:firmId,p_config:cfg,p_manager_email:$("uManager").value.trim()});
+ try{const id=await rpc("studio_create_urbanisation",{p_firm:firmId,p_config:cfg,p_manager_email:""});
   closeModal();await loadState();openEditor(id);toast("Borrador creado")}catch(e){toast(errText(e))}
 }
 function linkExisting(firmId){
@@ -319,18 +414,17 @@ function linkExisting(firmId){
  modal(`<h2>Vincular comunidad existente</h2><p class="muted">Su configuración actual queda como versión 1. No se toca nada de esa comunidad.</p>
   <label>Comunidad</label><select id="lComm">${state.unlinked_communities.map(c=>
    `<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select>
-  <label>Correo del administrador</label><input id="lManager" type="email">
   <div class="row"><button class="green" onclick="doLink('${firmId}')">Vincular</button>
   <button class="soft" onclick="closeModal()">Cancelar</button></div>`);
 }
 async function doLink(firmId){try{const id=await rpc("studio_link_existing",{p_firm:firmId,
- p_community:$("lComm").value,p_manager_email:$("lManager").value.trim()});
+ p_community:$("lComm").value,p_manager_email:""});
  closeModal();await loadState();openEditor(id);toast("Comunidad vinculada sin tocarla")}catch(e){toast(errText(e))}}
 
 function openEditor(id){
  const u=state.urbanisations.find(x=>x.id===id);
- edit={id,firm_id:u.firm_id,manager_email:u.manager_email||"",
-  cfg:normalizeConfig(JSON.parse(JSON.stringify(u.draft_config||baseConfig(u.name))),u.manager_email||"")};
+ edit={id,firm_id:u.firm_id,manager_email:"",
+  cfg:normalizeConfig(JSON.parse(JSON.stringify(u.draft_config||baseConfig(u.name))),"")};
  view={name:"editor",firmId:u.firm_id};renderEditor();window.scrollTo({top:0});
 }
 const num=(id,v)=>`<input id="${id}" type="number" step="any" value="${esc(v??"")}">`;
@@ -393,10 +487,9 @@ function renderEditor(){
    `<option value="${f.id}" ${f.id===edit.firm_id?"selected":""}>${esc(f.name)}</option>`).join("")}</select></div>
   <div><label>Color</label><select id="c_color">${["blue","green","purple","orange","pink","teal"].map(x=>
    `<option ${c.color===x?"selected":""}>${x}</option>`).join("")}</select></div>
-  <div><label>Correo del administrador</label><input id="c_manager" type="email" value="${esc(edit.manager_email)}"></div>
   <div><label>IBAN de la comunidad</label>${txt("c_iban",c.iban)}</div>
  </div>
- ${u.community_id&&edit.manager_email?'<button class="soft" onclick="linkManager()">Vincular administrador ya registrado</button> <span class="muted">Úsalo cuando esa persona ya creó su cuenta en CommonNest con ese correo.</span>':""}
+
  </section>
 
  <section class="card"><h2>Normas comunes y de sala común</h2><p class="muted">Precio, fianza y días están solo en cada zona. Pádel: primero que solicita, con su antelación en su zona.</p><div class="grid">
@@ -435,8 +528,8 @@ function renderEditor(){
 function readEditor(){
  const c=edit.cfg;
  c.name=$("c_name").value.trim();edit.firm_id=$("c_firm").value;c.color=$("c_color").value;
- edit.manager_email=$("c_manager").value.trim();c.iban=$("c_iban").value.trim();
- c.adminEmail=edit.manager_email;
+ edit.manager_email="";c.iban=$("c_iban").value.trim();
+ c.adminEmail="";
  c.advanceDays=+$("c_advance").value;c.priorityDays=+$("c_priority").value;
  c.allocationMode=$("c_alloc").value;c.annualLimit=+$("c_limit").value;
  c.cancellationDays=+$("c_cancel").value;c.paymentHours=+$("c_payhours").value;
@@ -456,7 +549,7 @@ function readEditor(){
   (z.turns||[]).forEach((t,j)=>{if($(`t_${i}_${j}_label`)){
    t.label=$(`t_${i}_${j}_label`).value;t.start=$(`t_${i}_${j}_start`).value;t.end=$(`t_${i}_${j}_end`).value}});
  });
- normalizeConfig(c,edit.manager_email);return c;
+ normalizeConfig(c,"");return c;
 }
 function addZone(kind){readEditor();edit.cfg.zones.push(kind==="padel"?padelZone():salaZone());renderEditor()}
 function removeZone(i){readEditor();edit.cfg.zones.splice(i,1);renderEditor()}
@@ -467,7 +560,7 @@ async function saveSubscription(){try{readEditor();await saveDraft(true);
  await loadState();openEditor(edit.id);toast(r.renews_on?"Anualidad guardada. Renovación "+r.renews_on:"Anualidad guardada en el borrador; nacerá al publicar")}catch(e){toast(errText(e))}}
 async function saveDraft(silent){
  const c=readEditor();
- const r=await rpc("studio_save_draft",{p_id:edit.id,p_firm:edit.firm_id,p_config:c,p_manager_email:edit.manager_email});
+ const r=await rpc("studio_save_draft",{p_id:edit.id,p_firm:edit.firm_id,p_config:c,p_manager_email:""});
  if(!silent){toast(r.errors&&r.errors.length?"Borrador guardado, pero aún no se puede publicar":"Borrador guardado");
   await loadState();renderEditor()}
  return r;
@@ -487,8 +580,6 @@ async function rollback(v){
   await loadState();openEditor(edit.id);toast("Vuelta atrás hecha: ahora es la versión "+r.version)}
  catch(e){toast(errText(e))}
 }
-async function linkManager(){try{await saveDraft(true);await rpc("studio_link_manager",{p_id:edit.id});
- toast("Administrador vinculado")}catch(e){toast(errText(e))}}
 function preview(){
  const c=readEditor();const errs=validateConfig(c);
  modal(`<h2>Vista previa</h2>
@@ -501,7 +592,7 @@ function preview(){
   <p>Gestión: ${c.managementMode==="manual"?"confirmación manual":"automática"} · Pago en ${c.paymentHours} h · Cancelación ${c.cancellationDays} días<br>
   Sala: antelación ${c.advanceDays} días · margen ${c.priorityDays} días · ${c.allocationMode==="limit"?"máximo "+c.annualLimit+" al año":"prioridad por menos salas"}<br>
   Pistas: primero que solicita, cada una con su antelación en Zonas.</p>
-  <p>Administrador asignado: ${esc(edit.manager_email||"sin asignar (quedas tú de momento)")}</p></div>
+  <p>Administradores: los de ${esc(firmName(edit.firm_id))}.</p></div>
   ${errs.length?`<div class="card err"><b>No se puede publicar:</b>${errs.map(e=>`<p>• ${esc(e)}</p>`).join("")}</div>`
    :'<div class="card ok"><b>Coherente.</b> Lista para publicar.</div>'}
   <button class="soft" onclick="closeModal()">Cerrar</button>`);
