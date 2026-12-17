@@ -1,27 +1,34 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CommonNest Studio · v1</title><meta name="theme-color" content="#1677d2">
+<title>CommonNest Studio · v1.1</title><meta name="theme-color" content="#102f4a">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#eaf5ff,#f4fbf6);color:#17324a;padding-bottom:40px}
-#topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.97);box-shadow:0 4px 16px rgba(30,90,140,.12)}
-header{padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:3px solid #bfe3ff}
-.logo{font-weight:900;font-size:21px}.logo span{color:#159947}.badge{background:#e7f6ec;color:#14713a;border:1px solid #a9dfbc;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:800}
-main{max-width:980px;margin:auto;padding:16px}.card{background:#fff;border:1px solid #dbeaf5;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 6px 0 #d7e8f5,0 14px 28px rgba(30,90,140,.13)}
-h1{font-size:28px;margin:8px 0}h2{margin:4px 0 12px}h3{margin:16px 0 8px}.muted{color:#5d7488}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px}
-button{font:inherit;font-weight:850;border:0;border-radius:15px;padding:13px 17px;min-height:50px;cursor:pointer;background:linear-gradient(180deg,#35a2ff,#1677d2);color:#fff;box-shadow:0 5px 0 #0d4f8f,0 10px 18px rgba(22,119,210,.25);display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%;white-space:normal;overflow-wrap:break-word;text-align:center}
-button:active{transform:translateY(4px);box-shadow:0 1px 0 #0d4f8f}.green{background:linear-gradient(180deg,#35c46d,#159947);box-shadow:0 5px 0 #0d6b31}.soft{background:#eef7ff;color:#145b96;box-shadow:0 5px 0 #c7e2f7}.danger{background:linear-gradient(180deg,#ff7a6e,#e5483c);box-shadow:0 5px 0 #a52a20}.amber{background:linear-gradient(180deg,#ffcf5c,#f2a900);color:#4d3600;box-shadow:0 5px 0 #b87d00}button:disabled{opacity:.45;cursor:not-allowed}
-input,select,textarea{width:100%;font:inherit;padding:12px;border:2px solid #cfe2ef;border-radius:13px;background:#fbfdff;box-shadow:inset 0 2px 5px rgba(30,90,140,.08);margin:5px 0 12px;max-width:100%}
-label{font-weight:800;font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{min-width:0}.grow{flex:1}
-.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:850;font-size:13px}.free{background:#dcf7e5;color:#116b35}.pending{background:#fff0bf;color:#7a5600}
-.notice{border-left:6px solid #f2a900;background:#fffaf0}.err{border-left:6px solid #e5483c;background:#fff3f2}.ok{border-left:6px solid #159947;background:#f4fbf6}
-.rulesText{white-space:pre-wrap;line-height:1.55}.preview{background:#f4fbf6;border:2px dashed #a9dfbc;border-radius:14px;padding:13px}
-.modal{position:fixed;inset:0;background:rgba(15,45,70,.55);z-index:50;display:grid;place-items:end center;padding:12px}.sheet{background:#fff;width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:24px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
-.toast{position:fixed;left:16px;right:16px;bottom:18px;z-index:80;background:#17324a;color:#fff;border-radius:16px;padding:15px;font-weight:800;box-shadow:0 12px 30px rgba(0,0,0,.3)}
-.checks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.checks label{background:#eef7ff;border:2px solid #c7e2f7;border-radius:999px;padding:9px 13px;cursor:pointer}.checks input{width:auto;margin:0 6px 0 0;box-shadow:none}
-.zonebox{border:2px solid #dbeaf5;border-radius:16px;padding:14px;margin:12px 0;background:#fbfdff}
-@media(max-width:640px){main{padding:10px}.card{padding:14px;border-radius:16px}h1{font-size:24px}input,select,textarea{font-size:16px}button{min-height:48px}}
+*{box-sizing:border-box}html{overflow-x:hidden}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 15% -10%,#315f83 0,transparent 60%),linear-gradient(180deg,#183a56,#274b68 45%,#1d3d59);color:#17324a;padding-bottom:42px;min-height:100vh}
+#topbar{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,#123650,#0e2c44);box-shadow:0 5px 0 rgba(5,25,42,.55),0 14px 28px rgba(0,0,0,.28)}
+header{max-width:1040px;margin:auto;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;color:#fff}
+.logo{font-weight:950;font-size:21px;letter-spacing:.2px;text-shadow:0 2px 0 rgba(0,0,0,.25)}.logo span{color:#54d98a}.subtitle{color:#bfd9ee;font-size:13px}.badge{background:linear-gradient(180deg,#35c46d,#159947);color:#fff;border:1px solid #7ce3a5;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:900;box-shadow:0 3px 0 #0d6b31}
+main{max-width:1040px;margin:auto;padding:16px}.card{background:linear-gradient(180deg,#ffffff,#eef6fc);border:1px solid #b9d4e8;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 7px 0 #8fb3cc,0 18px 34px rgba(0,0,0,.30)}
+.hero{background:linear-gradient(135deg,#ffffff,#dcefff);border-color:#9fc9e8}.darkcard{background:linear-gradient(180deg,#234d6e,#173a56);color:#fff;border-color:#4d7fa5;box-shadow:0 7px 0 #0b263d,0 18px 34px rgba(0,0,0,.35)}.darkcard .muted{color:#c6ddef}
+h1{font-size:28px;margin:6px 0}h2{margin:4px 0 10px}h3{margin:16px 0 8px}.muted{color:#5d7488}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px}.firmgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
+button{font:inherit;font-weight:900;border:0;border-radius:15px;padding:12px 16px;min-height:50px;cursor:pointer;background:linear-gradient(180deg,#3da9ff,#1677d2);color:#fff;box-shadow:0 6px 0 #0b4b87,0 12px 20px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.45);display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%;white-space:normal;overflow-wrap:break-word;text-align:center;transition:transform .06s,box-shadow .06s}
+button:hover{filter:brightness(1.04)}button:active{transform:translateY(5px);box-shadow:0 1px 0 #0b4b87,0 5px 10px rgba(0,0,0,.22)}
+.green{background:linear-gradient(180deg,#3bd176,#149447);box-shadow:0 6px 0 #0b6530,0 12px 20px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.45)}.green:active{box-shadow:0 1px 0 #0b6530}
+.soft{background:linear-gradient(180deg,#ffffff,#dcefff);color:#145b96;box-shadow:0 6px 0 #a9cbe4,0 10px 18px rgba(0,0,0,.18),inset 0 1px 0 #fff}.soft:active{box-shadow:0 1px 0 #a9cbe4}
+.danger{background:linear-gradient(180deg,#ff7a6e,#e5483c);box-shadow:0 6px 0 #98251c,0 12px 20px rgba(0,0,0,.25)}.danger:active{box-shadow:0 1px 0 #98251c}
+.amber{background:linear-gradient(180deg,#ffd66b,#f2a900);color:#4d3600;box-shadow:0 6px 0 #a66f00,0 12px 20px rgba(0,0,0,.25)}.amber:active{box-shadow:0 1px 0 #a66f00}button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{width:100%;font:inherit;padding:12px;border:2px solid #bcd5e8;border-radius:13px;background:#fbfdff;box-shadow:inset 0 3px 6px rgba(30,90,140,.14),0 2px 0 #fff;margin:5px 0 12px;max-width:100%}
+label{font-weight:850;font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{min-width:0}.grow{flex:1}.actions{display:flex;gap:10px;flex-wrap:wrap}.actions button{flex:1}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:900;font-size:13px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 0 rgba(0,0,0,.12)}.free{background:#c9f4d8;color:#0d6330}.pending{background:#ffe49a;color:#755300}.count{background:#173a56;color:#fff}
+.notice{border-left:7px solid #f2a900;background:linear-gradient(180deg,#fffdf4,#fff3cf)}.err{border-left:7px solid #e5483c;background:linear-gradient(180deg,#fff8f7,#ffe3df)}.ok{border-left:7px solid #159947;background:linear-gradient(180deg,#fbfffc,#dcf7e5)}
+.rulesText{white-space:pre-wrap;line-height:1.55}.preview{background:#f0fbf3;border:2px dashed #7ccf9a;border-radius:14px;padding:13px;box-shadow:inset 0 2px 8px rgba(21,153,71,.10)}
+.modal{position:fixed;inset:0;background:rgba(5,25,42,.68);z-index:80;display:grid;place-items:end center;padding:12px}.sheet{background:linear-gradient(180deg,#fff,#eef6fc);width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:24px;padding:20px;box-shadow:0 8px 0 #8fb3cc,0 24px 60px rgba(0,0,0,.45)}
+.toast{position:fixed;left:16px;right:16px;bottom:18px;z-index:90;background:#102f4a;color:#fff;border:1px solid #4d7fa5;border-radius:16px;padding:15px;font-weight:850;box-shadow:0 6px 0 #071c2d,0 16px 34px rgba(0,0,0,.4)}
+.checks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.checks label{background:#e8f4ff;border:2px solid #b9d4e8;border-radius:999px;padding:9px 13px;cursor:pointer;box-shadow:0 3px 0 #b9d4e8}.checks input{width:auto;margin:0 6px 0 0;box-shadow:none}
+.zonebox{border:2px solid #c4dcee;border-radius:17px;padding:14px;margin:12px 0;background:linear-gradient(180deg,#fff,#f2f8fd);box-shadow:0 5px 0 #c4dcee,0 12px 22px rgba(23,50,74,.12)}
+.firmcard{position:relative;overflow:hidden;padding-top:22px}.firmcard:before{content:"";position:absolute;inset:0 0 auto;height:10px;background:var(--firm)}.firmcard h2{font-size:24px}.firmmeta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}.firm0{--firm:linear-gradient(90deg,#1677d2,#35c46d)}.firm1{--firm:linear-gradient(90deg,#7b4bd6,#35a2ff)}.firm2{--firm:linear-gradient(90deg,#f28c00,#f2c900)}.firm3{--firm:linear-gradient(90deg,#e5487c,#7b4bd6)}.firm4{--firm:linear-gradient(90deg,#0097a7,#35c46d)}.firm5{--firm:linear-gradient(90deg,#e5483c,#f28c00)}
+.subbar{position:sticky;top:62px;z-index:50}.urba{border-top:1px solid #c9deee;padding:13px 0}.urba:first-of-type{border-top:0}.empty{text-align:center;padding:24px 14px}.activity p{margin:7px 0}
+@media(max-width:640px){main{padding:10px}.card{padding:14px;border-radius:17px}h1{font-size:24px}.subtitle{display:none}header{padding:9px 12px}.logo{font-size:19px}.subbar{top:52px}input,select,textarea{font-size:16px}button{min-height:48px;padding:11px 13px}.actions button{flex:1 1 140px}}
 </style></head><body>
-<div id="topbar"><header><div><div class="logo">Common<span>Nest</span> Studio</div><div class="muted">Solo desarrollador · crear urbanizaciones sin tocar código</div></div><span class="badge">v1</span></header></div>
+<div id="topbar"><header><div><div class="logo">Common<span>Nest</span> Studio</div><div class="subtitle">Solo desarrollador · crear urbanizaciones sin tocar código</div></div><span class="badge">v1.1</span></header></div>
 <main id="app"><section class="card"><h1>Cargando…</h1></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -147,22 +154,49 @@ const firmName=id=>(state.firms.find(f=>f.id===id)||{}).name||"—";
 
 function render(){
  if(view.name==="editor")return renderEditor();
- const firms=state.firms.map(f=>`<div class="card"><div class="row"><div class="grow"><h2>${esc(f.name)}</h2>
-   <p class="muted">${esc(f.contact_name||"")} ${esc(f.email||"")} ${esc(f.phone||"")}</p></div>
-   <button class="soft" onclick="editFirm('${f.id}')">Editar</button></div>
-   ${state.urbanisations.filter(u=>u.firm_id===f.id).map(u=>`<div class="row" style="border-top:1px solid #dbeaf5;padding:10px 0">
-     <div class="grow"><b>${esc(u.name)}</b><br><span class="pill ${u.status==="published"?"free":"pending"}">${u.status==="published"?"Publicada v"+u.published_version:"Borrador sin publicar"}</span>
-     ${u.manager_email?`<span class="muted">Admin: ${esc(u.manager_email)}</span>`:""}</div>
-     <button onclick="openEditor('${u.id}')">Abrir</button></div>`).join("")||'<p class="muted">Sin urbanizaciones todavía.</p>'}
-   <div class="row"><button class="green" onclick="newUrba('${f.id}')">Nueva urbanización</button>
-   <button class="soft" onclick="linkExisting('${f.id}')">Vincular comunidad existente</button></div></div>`).join("");
- $("app").innerHTML=`<section class="card"><div class="row"><div class="grow"><h1>Administraciones de fincas</h1>
-  <p class="muted">Sesión: ${esc(who.email)} · Una sola app CommonNest para todas. Crear una urbanización aquí no toca código ni GitHub.</p></div>
+ if(view.name==="firm")return renderFirm(view.firmId);
+ const firms=state.firms.map((f,i)=>{
+  const urbas=state.urbanisations.filter(u=>u.firm_id===f.id);
+  const published=urbas.filter(u=>u.status==="published").length;
+  const drafts=urbas.length-published;
+  return `<article class="card firmcard firm${i%6}">
+   <h2>${esc(f.name)}</h2>
+   ${(f.contact_name||f.email||f.phone)?`<p class="muted">${esc(f.contact_name||"")} ${esc(f.email||"")} ${esc(f.phone||"")}</p>`:""}
+   <div class="firmmeta"><span class="pill count">${urbas.length} urbanización${urbas.length===1?"":"es"}</span>
+   ${published?`<span class="pill free">${published} publicada${published===1?"":"s"}</span>`:""}
+   ${drafts?`<span class="pill pending">${drafts} borrador${drafts===1?"":"es"}</span>`:""}</div>
+   <div class="actions"><button class="green" onclick="openFirm('${f.id}')">Urbanizaciones</button>
+   <button class="soft" onclick="editFirm('${f.id}')">Editar</button></div></article>`;
+ }).join("");
+ $("app").innerHTML=`<section class="card hero"><div class="row"><div class="grow"><h1>Administraciones de fincas</h1>
+  <p class="muted">Sesión: ${esc(who.email)} · Entra en una administración para ver solo sus urbanizaciones.</p></div>
   <button class="soft" onclick="logout()">Salir</button></div>
   <button class="green" onclick="editFirm()">Nueva administración</button></section>
-  ${firms||'<section class="card notice"><h2>Empieza creando una administración</h2><p class="muted">Después podrás crear sus urbanizaciones desde plantilla o clonar otra.</p></section>'}
-  <section class="card"><h2>Actividad reciente</h2>${state.audit.slice(0,12).map(a=>
+  ${firms?`<section class="firmgrid">${firms}</section>`
+   :'<section class="card notice empty"><h2>Empieza creando una administración</h2><p class="muted">Después entrarás en ella para crear sus urbanizaciones.</p></section>'}
+  <section class="card activity"><h2>Actividad reciente</h2>${state.audit.slice(0,8).map(a=>
    `<p class="muted">${esc(new Date(a.created_at).toLocaleString("es-ES"))} · ${esc(a.action)} · ${esc(a.actor_email)}</p>`).join("")||'<p class="muted">Sin actividad.</p>'}</section>`;
+}
+function openFirm(firmId){view={name:"firm",firmId};render();window.scrollTo({top:0})}
+function backFirms(){view={name:"home"};render();window.scrollTo({top:0})}
+async function backToFirm(firmId){await loadState();view={name:"firm",firmId:firmId||edit?.firm_id};edit=null;render();window.scrollTo({top:0})}
+function renderFirm(firmId){
+ const f=state.firms.find(x=>x.id===firmId);
+ if(!f){view={name:"home"};return render()}
+ const urbas=state.urbanisations.filter(u=>u.firm_id===firmId);
+ $("app").innerHTML=`<section class="card darkcard subbar"><div class="row">
+  <button class="soft" onclick="backFirms()">← Administraciones</button>
+  <div class="grow"><h1>${esc(f.name)}</h1><p class="muted">${urbas.length} urbanización${urbas.length===1?"":"es"} en esta administración</p></div>
+  <button class="soft" onclick="editFirm('${f.id}')">Editar</button></div></section>
+ <section class="card"><div class="actions">
+  <button class="green" onclick="newUrba('${f.id}')">Nueva urbanización</button>
+  <button class="soft" onclick="linkExisting('${f.id}')">Vincular comunidad existente</button></div>
+  ${urbas.length?urbas.map(u=>`<div class="urba row"><div class="grow"><b>${esc(u.name)}</b><br>
+   <span class="pill ${u.status==="published"?"free":"pending"}">${u.status==="published"?"Publicada v"+u.published_version:"Borrador sin publicar"}</span>
+   ${u.manager_email?`<span class="muted"> Admin: ${esc(u.manager_email)}</span>`:""}</div>
+   <button onclick="openEditor('${u.id}')">Abrir</button></div>`).join("")
+   :'<div class="empty"><h2>Sin urbanizaciones todavía</h2><p class="muted">Crea la primera o vincula una comunidad que ya exista en CommonNest.</p></div>'}
+ </section>`;
 }
 function modal(html){const m=document.createElement("div");m.className="modal";m.id="modal";
  m.innerHTML=`<div class="sheet">${html}</div>`;document.body.appendChild(m)}
@@ -178,9 +212,12 @@ function editFirm(id){
   <div class="row"><button class="green" onclick="saveFirm('${id||""}')">Guardar</button>
   <button class="soft" onclick="closeModal()">Cancelar</button></div>`);
 }
-async function saveFirm(id){try{await rpc("studio_save_firm",{p_id:id||null,p_name:$("fName").value,
+async function saveFirm(id){try{const r=await rpc("studio_save_firm",{p_id:id||null,p_name:$("fName").value,
  p_contact:$("fContact").value,p_email:$("fEmail").value,p_phone:$("fPhone").value,p_notes:$("fNotes").value});
- closeModal();await loadState();render();toast("Administración guardada")}catch(e){toast(errText(e))}}
+ closeModal();await loadState();
+ const newId=!id&&(typeof r==="string"?r:r?.id);
+ if(newId&&state.firms.some(f=>f.id===newId))view={name:"firm",firmId:newId};
+ render();toast("Administración guardada")}catch(e){toast(errText(e))}}
 function newUrba(firmId){
  const others=state.urbanisations;
  modal(`<h2>Nueva urbanización</h2><p class="muted">En ${esc(firmName(firmId))}. Nace como borrador: ningún vecino la ve hasta que publiques.</p>
@@ -220,7 +257,7 @@ function openEditor(id){
  const u=state.urbanisations.find(x=>x.id===id);
  edit={id,firm_id:u.firm_id,manager_email:u.manager_email||"",
   cfg:JSON.parse(JSON.stringify(u.draft_config||baseConfig(u.name)))};
- view={name:"editor"};renderEditor();
+ view={name:"editor",firmId:u.firm_id};renderEditor();window.scrollTo({top:0});
 }
 const num=(id,v)=>`<input id="${id}" type="number" step="any" value="${esc(v??"")}">`;
 const txt=(id,v,ph)=>`<input id="${id}" value="${esc(v??"")}" placeholder="${esc(ph||"")}">`;
@@ -250,7 +287,7 @@ function zoneHtml(z,i){
 function renderEditor(){
  const u=state.urbanisations.find(x=>x.id===edit.id),c=edit.cfg;
  const errs=validateConfig(syncRules(JSON.parse(JSON.stringify(c))));
- $("app").innerHTML=`<section class="card"><div class="row"><button class="soft" onclick="backHome()">← Administraciones</button>
+ $("app").innerHTML=`<section class="card"><div class="row"><button class="soft" onclick="backToFirm('${edit.firm_id}')">← ${esc(firmName(edit.firm_id))}</button>
   <div class="grow"><h1>${esc(c.name)}</h1><p class="muted">${esc(firmName(edit.firm_id))} ·
   ${u.status==="published"?"Publicada v"+u.published_version:"Borrador sin publicar"} ·
   Los cambios son borrador hasta pulsar Publicar.</p></div></div>
@@ -338,7 +375,6 @@ function addZone(kind){readEditor();edit.cfg.zones.push(kind==="padel"?padelZone
 function removeZone(i){readEditor();edit.cfg.zones.splice(i,1);renderEditor()}
 function addTurn(i){readEditor();edit.cfg.zones[i].turns.push({id:uid(),label:"Turno",start:"10:00",end:"14:00"});renderEditor()}
 function removeTurn(i,j){readEditor();edit.cfg.zones[i].turns.splice(j,1);renderEditor()}
-async function backHome(){await loadState();view={name:"home"};edit=null;render()}
 async function saveDraft(silent){
  const c=readEditor();
  const r=await rpc("studio_save_draft",{p_id:edit.id,p_firm:edit.firm_id,p_config:c,p_manager_email:edit.manager_email});
