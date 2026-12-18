@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CommonNest Studio · v1.7</title><meta name="theme-color" content="#102f4a">
+<style>
+*{box-sizing:border-box}html{overflow-x:hidden}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 15% -10%,#315f83 0,transparent 60%),linear-gradient(180deg,#183a56,#274b68 45%,#1d3d59);color:#17324a;padding-bottom:42px;min-height:100vh}
+#topbar{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,#123650,#0e2c44);box-shadow:0 5px 0 rgba(5,25,42,.55),0 14px 28px rgba(0,0,0,.28)}
+header{max-width:1040px;margin:auto;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;color:#fff}
+.logo{font-weight:950;font-size:21px;letter-spacing:.2px;text-shadow:0 2px 0 rgba(0,0,0,.25)}.logo span{color:#54d98a}.subtitle{color:#bfd9ee;font-size:13px}.badge{background:linear-gradient(180deg,#35c46d,#159947);color:#fff;border:1px solid #7ce3a5;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:900;box-shadow:0 3px 0 #0d6b31}
+main{max-width:1040px;margin:auto;padding:16px}.card{background:linear-gradient(180deg,#ffffff,#eef6fc);border:1px solid #b9d4e8;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 7px 0 #8fb3cc,0 18px 34px rgba(0,0,0,.30)}
+.hero{background:linear-gradient(135deg,#ffffff,#dcefff);border-color:#9fc9e8}.darkcard{background:linear-gradient(180deg,#234d6e,#173a56);color:#fff;border-color:#4d7fa5;box-shadow:0 7px 0 #0b263d,0 18px 34px rgba(0,0,0,.35)}.darkcard .muted{color:#c6ddef}
+h1{font-size:28px;margin:6px 0}h2{margin:4px 0 10px}h3{margin:16px 0 8px}.muted{color:#5d7488}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px}.firmgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
+button{font:inherit;font-weight:900;border:0;border-radius:15px;padding:12px 16px;min-height:50px;cursor:pointer;background:linear-gradient(180deg,#3da9ff,#1677d2);color:#fff;box-shadow:0 6px 0 #0b4b87,0 12px 20px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.45);display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%;white-space:normal;overflow-wrap:break-word;text-align:center;transition:transform .06s,box-shadow .06s}
+button:hover{filter:brightness(1.04)}button:active{transform:translateY(5px);box-shadow:0 1px 0 #0b4b87,0 5px 10px rgba(0,0,0,.22)}
+.green{background:linear-gradient(180deg,#3bd176,#149447);box-shadow:0 6px 0 #0b6530,0 12px 20px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.45)}.green:active{box-shadow:0 1px 0 #0b6530}
+.soft{background:linear-gradient(180deg,#ffffff,#dcefff);color:#145b96;box-shadow:0 6px 0 #a9cbe4,0 10px 18px rgba(0,0,0,.18),inset 0 1px 0 #fff}.soft:active{box-shadow:0 1px 0 #a9cbe4}
+.danger{background:linear-gradient(180deg,#ff7a6e,#e5483c);box-shadow:0 6px 0 #98251c,0 12px 20px rgba(0,0,0,.25)}.danger:active{box-shadow:0 1px 0 #98251c}
+.amber{background:linear-gradient(180deg,#ffd66b,#f2a900);color:#4d3600;box-shadow:0 6px 0 #a66f00,0 12px 20px rgba(0,0,0,.25)}.amber:active{box-shadow:0 1px 0 #a66f00}button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{width:100%;font:inherit;padding:12px;border:2px solid #bcd5e8;border-radius:13px;background:#fbfdff;box-shadow:inset 0 3px 6px rgba(30,90,140,.14),0 2px 0 #fff;margin:5px 0 12px;max-width:100%}
+label{font-weight:850;font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{min-width:0}.grow{flex:1}.actions{display:flex;gap:10px;flex-wrap:wrap}.actions button{flex:1}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:900;font-size:13px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 0 rgba(0,0,0,.12)}.free{background:#c9f4d8;color:#0d6330}.pending{background:#ffe49a;color:#755300}.count{background:#173a56;color:#fff}
+.notice{border-left:7px solid #f2a900;background:linear-gradient(180deg,#fffdf4,#fff3cf)}.err{border-left:7px solid #e5483c;background:linear-gradient(180deg,#fff8f7,#ffe3df)}.ok{border-left:7px solid #159947;background:linear-gradient(180deg,#fbfffc,#dcf7e5)}
+.rulesText{white-space:pre-wrap;line-height:1.55}.preview{background:#f0fbf3;border:2px dashed #7ccf9a;border-radius:14px;padding:13px;box-shadow:inset 0 2px 8px rgba(21,153,71,.10)}
+.modal{position:fixed;inset:0;background:rgba(5,25,42,.68);z-index:80;display:grid;place-items:end center;padding:12px}.sheet{background:linear-gradient(180deg,#fff,#eef6fc);width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:24px;padding:20px;box-shadow:0 8px 0 #8fb3cc,0 24px 60px rgba(0,0,0,.45)}
+.toast{position:fixed;left:16px;right:16px;bottom:18px;z-index:90;background:#102f4a;color:#fff;border:1px solid #4d7fa5;border-radius:16px;padding:15px;font-weight:850;box-shadow:0 6px 0 #071c2d,0 16px 34px rgba(0,0,0,.4)}
+.checks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.checks label{background:#e8f4ff;border:2px solid #b9d4e8;border-radius:999px;padding:9px 13px;cursor:pointer;box-shadow:0 3px 0 #b9d4e8}.checks input{width:auto;margin:0 6px 0 0;box-shadow:none}
+.zonebox{border:2px solid #c4dcee;border-radius:17px;padding:14px;margin:12px 0;background:linear-gradient(180deg,#fff,#f2f8fd);box-shadow:0 5px 0 #c4dcee,0 12px 22px rgba(23,50,74,.12)}
+.firmcard{position:relative;overflow:hidden;padding-top:22px}.firmcard:before{content:"";position:absolute;inset:0 0 auto;height:10px;background:var(--firm)}.firmcard h2{font-size:24px}.firmmeta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}.firm0{--firm:linear-gradient(90deg,#1677d2,#35c46d)}.firm1{--firm:linear-gradient(90deg,#7b4bd6,#35a2ff)}.firm2{--firm:linear-gradient(90deg,#f28c00,#f2c900)}.firm3{--firm:linear-gradient(90deg,#e5487c,#7b4bd6)}.firm4{--firm:linear-gradient(90deg,#0097a7,#35c46d)}.firm5{--firm:linear-gradient(90deg,#e5483c,#f28c00)}
+.subbar{position:sticky;top:62px;z-index:50}.urba{border-top:1px solid #c9deee;padding:13px 0}.urba:first-of-type{border-top:0}.empty{text-align:center;padding:24px 14px}.activity p{margin:7px 0}
+@media(max-width:640px){main{padding:10px}.card{padding:14px;border-radius:17px}h1{font-size:24px}.subtitle{display:none}header{padding:9px 12px}.logo{font-size:19px}.subbar{top:52px}input,select,textarea{font-size:16px}button{min-height:48px;padding:11px 13px}.actions button{flex:1 1 140px}}
+</style></head><body>
+<div id="topbar"><header><div><div class="logo">Common<span>Nest</span> Studio</div><div class="subtitle">Solo desarrollador · crear urbanizaciones sin tocar código</div></div><span class="badge">v1.7</span></header></div>
+<main id="app"><section class="card"><h1>Cargando…</h1></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const APP_CONFIG={backendUrl:"https://jstyfpoqjfpoanptdalu.supabase.co",publicKey:"sb_publishable_dxh_M8NUmREmgulbSHfaQQ_uUglCFgf"};
+const sb=window.supabase.createClient(APP_CONFIG.backendUrl,APP_CONFIG.publicKey);
+const COMMONNEST_URL="https://escalonia.vercel.app";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>crypto.randomUUID();
+let user=null,who=null,state=null,view={name:"home"},edit=null,busy=false;
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),4200)}
+function errText(e){return (e&&e.message)||String(e||"Error")}
+
+/*PURE*/
+const RULES_MARK="— Reglas que aplica la app —";
+const DAYS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const moneyFmt=n=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(+n||0);
+function cleanDurations(a){const ok=[30,45,60,90];const out=[...new Set((Array.isArray(a)?a:[60,90]).map(Number).filter(x=>ok.includes(x)))].sort((x,y)=>x-y);return out.length?out:[60,90]}
+function rulesSummary(c){
+ const bloqueo=c.debtBlockMode==="auto"?` Bloqueo automático por impago al superar ${c.debtBlockAmount} € o ${c.debtBlockAfterDays} días de retraso.`:c.debtBlockMode==="off"?" Sin bloqueo por impago.":" La administración puede bloquear por pagos pendientes.";
+ const lines=[RULES_MARK,"Comunes: gestión "+(c.managementMode==="manual"?"con confirmación manual":"autogestionada")+" · pago en "+(c.paymentHours??48)+" horas tras el visto bueno · anulación con "+(c.cancellationDays??7)+" días para recuperar la cuota."+bloqueo];
+ (c.zones||[]).forEach(z=>{
+  const days=(z.allowedDays||[0,1,2,3,4,5,6]).map(d=>DAYS[d].slice(0,3)).join(", ");
+  if(z.type==="hourly")lines.push(z.name+" (pista): primero que solicita · antelación máxima "+(z.advanceDays??14)+" días · duraciones "+cleanDurations(z.durations).map(x=>x<60?x+" min":(x/60)+" h").join("/")+" · "+(z.maxWeekly?"máximo "+z.maxWeekly+" por semana y vivienda":"sin máximo semanal")+" · cuota "+moneyFmt(z.fee||0)+" · fianza "+moneyFmt(z.deposit||0)+" · días "+days+".");
+  else lines.push(z.name+" (sala común): antelación máxima "+c.advanceDays+" días salvo acto con fecha fija · margen de confirmación "+(c.priorityDays??14)+" días · "+(c.allocationMode==="limit"?"máximo "+c.annualLimit+" reservas de sala al año por vivienda":"prioridad a quien menos salas haya reservado este año")+" · cuota "+moneyFmt(z.fee||0)+" · fianza "+moneyFmt(z.deposit||0)+" · días "+days+".");
+ });
+ return lines.join("\n");
+}
+function syncRules(c){
+ let base=String(c.rules||"").split(RULES_MARK)[0].trim();
+ if(base.startsWith("12. Sobre el uso")&&base.includes("100 €")&&base.includes("50 €"))base="Normas de uso de las zonas comunes\nEl solicitante se hará responsable de sus invitados y de cualquier daño. La zona debe quedar limpia y recogida dentro del horario reservado. Los actos comunitarios tienen preferencia sobre los particulares.";
+ c.rules=(base?base+"\n\n":"")+rulesSummary(c);
+ return c;
+}
+function normalizeConfig(c,managerEmail=""){
+ if(!c||typeof c!=="object")c=baseConfig();
+ c.zones=Array.isArray(c.zones)?c.zones:[];
+ c.zones.forEach(z=>{z.type=z.type==="hourly"?"hourly":"turns";
+  if(z.fee===null||z.fee===undefined||z.fee==="")z.fee=+c.fee||0;
+  if(z.deposit===null||z.deposit===undefined||z.deposit==="")z.deposit=+c.deposit||0;
+  if(!Array.isArray(z.allowedDays)||!z.allowedDays.length)z.allowedDays=[...(c.allowedDays||[0,1,2,3,4,5,6])];
+  z.advanceDays=z.type==="hourly"?(z.advanceDays??14):null;z.marginEnabled=z.type!=="hourly";
+  z.durations=cleanDurations(z.durations);z.maxWeekly=+z.maxWeekly||0;z.maxConsecutive=z.maxConsecutive??2;z.allowGuests=!!z.allowGuests;z.guestFee=+z.guestFee||0;z.cancelHours=z.cancelHours??2;
+  z.weekendExtraType=z.weekendExtraType||"none";z.weekendExtraValue=+z.weekendExtraValue||0;
+  if(!["monthly","upfront"].includes(z.billingMode))z.billingMode=z.type==="hourly"?"monthly":"upfront";if(z.type!=="hourly")z.billingMode="upfront";
+  if(!Array.isArray(z.hourExtras))z.hourExtras=[];
+  if(z.type==="hourly"&&(+z.lightsFeePerHour||0)>0&&!z.hourExtras.some(x=>/foco/i.test(x.label||"")))z.hourExtras.push({id:uid(),start:z.lightsFrom||"20:00",end:z.closeTime||"22:00",type:"fixed",value:+z.lightsFeePerHour,label:"Focos",days:[0,1,2,3,4,5,6]});
+  delete z.lightsFrom;delete z.lightsFeePerHour;
+  z.hourExtras.forEach(x=>{x.id??=uid();x.type=x.type==="percent"?"percent":"fixed";x.value=+x.value||0;x.label=x.label||"Extra";x.days=Array.isArray(x.days)&&x.days.length?x.days:[0,1,2,3,4,5,6]});
+ });
+ c.adminEmail="";
+ c.subscriptionStatus=c.subscriptionStatus||"Pendiente";
+ if(+c.subscriptionAmountMonth>0){c.subscriptionAmountYear=(+c.subscriptionAmountMonth)*12}
+ else if(c.subscriptionStatus==="Pendiente"||!(+c.subscriptionAmountYear>0)||[120,129,240].includes(+c.subscriptionAmountYear)){c.subscriptionAmountMonth=20;c.subscriptionAmountYear=240}
+ else{c.subscriptionAmountMonth=Math.round(((+c.subscriptionAmountYear||0)/12)*100)/100}
+ delete c.fee;delete c.deposit;delete c.allowedDays;
+ return syncRules(c);
+}
+function validateConfig(c){
+ const e=[];
+ if(!String(c.name||"").trim())e.push("Falta el nombre de la urbanización");
+ if(!String(c.rules||"").trim())e.push("Faltan las normas que leerá el vecino");
+ if(!(c.advanceDays>=1&&c.advanceDays<=365))e.push("La antelación máxima de sala debe estar entre 1 y 365 días");
+ if(!(c.priorityDays>=0&&c.priorityDays<=c.advanceDays))e.push("El margen de sala no puede superar la antelación máxima de sala");
+ if(!(c.cancellationDays>=0))e.push("Los días de cancelación no pueden ser negativos");
+ if(!(c.paymentHours>=1))e.push("El plazo de pago debe ser de al menos 1 hora");
+ if(c.allocationMode==="limit"&&!(c.annualLimit>=1))e.push("Con límite anual de sala, el máximo debe ser al menos 1");
+ if(!Array.isArray(c.zones)||!c.zones.length)e.push("Debe haber al menos una zona");
+ (c.zones||[]).forEach(z=>{
+  if(!String(z.name||"").trim())e.push("Hay una zona sin nombre");
+  if(+z.fee<0||+z.deposit<0)e.push("Precio o fianza negativa en "+(z.name||"una zona"));
+  if(!Array.isArray(z.allowedDays)||!z.allowedDays.length)e.push("Elige al menos un día reservable en "+(z.name||"una zona"));
+  if(z.type==="hourly"&&!(+z.advanceDays>=1&&+z.advanceDays<=365))e.push("La antelación máxima de pista debe estar entre 1 y 365 días en "+z.name);
+  if(z.type==="hourly"){
+   if(String(z.openTime)>=String(z.closeTime))e.push("Horario imposible en "+z.name+": apertura debe ser antes que cierre");
+   if(!z.durations||!z.durations.length)e.push("Faltan duraciones en "+z.name);
+  }
+  if(z.type==="turns"){
+   if(!z.turns||!z.turns.length)e.push("Faltan turnos en "+z.name);
+   (z.turns||[]).forEach(t=>{if(String(t.start)>=String(t.end))e.push("Turno imposible en "+z.name)});
+  }
+ });
+ return e;
+}
+function baseConfig(name){return{name:name||"Nueva urbanización",color:"blue",iban:"",adminEmail:"",
+ advanceDays:30,priorityDays:14,allocationMode:"priority",annualLimit:2,
+ cancellationDays:7,paymentHours:48,managementMode:"auto",confirmer:"admin",oneTurnPerDay:true,
+ monthlyDueDays:7,debtBlockMode:"manual",debtBlockAmount:0,
+ debtBlockAfterDays:0,paymentConcept:"Reserva zona común",subscriptionAmountMonth:20,subscriptionAmountYear:240,subscriptionStatus:"Pendiente",
+ rules:"Dejar la zona limpia y recogida, respetar los horarios y hacerse responsable de los invitados y de cualquier daño.",
+ privacy:"Datos solo para gestionar las reservas de la comunidad.",zones:[]}}
+function salaZone(){return{id:uid(),name:"Sala común",type:"turns",fee:50,deposit:100,allowedDays:[0,1,2,3,4,5,6],
+ openTime:"09:00",closeTime:"22:00",advanceDays:null,marginEnabled:true,hourExtras:[],durations:[60,90],
+ billingMode:"upfront",maxWeekly:0,allowGuests:false,guestFee:0,
+ turns:[{id:uid(),label:"Mañana",start:"10:00",end:"16:30"},{id:uid(),label:"Tarde",start:"17:30",end:"22:00"}]}}
+function padelZone(){return{id:uid(),name:"Pista de pádel",type:"hourly",fee:6,deposit:0,allowedDays:[0,1,2,3,4,5,6],
+ openTime:"09:00",closeTime:"22:00",advanceDays:14,marginEnabled:false,hourExtras:[{id:uid(),start:"20:00",end:"22:00",type:"fixed",value:3,label:"Focos",days:[0,1,2,3,4,5,6]}],durations:[30,45,60,90],
+ billingMode:"monthly",maxWeekly:0,allowGuests:false,guestFee:0,turns:[]}}
+function templateConfig(kind,name){
+ const c=baseConfig(name);
+ if(kind==="sala")c.zones=[salaZone()];
+ else if(kind==="sala-padel")c.zones=[salaZone(),padelZone()];
+ else c.zones=[salaZone(),padelZone(),
+  {id:uid(),name:"Sala multiusos",type:"hourly",fee:0,deposit:0,allowedDays:[0,1,2,3,4,5,6],
+   openTime:"09:00",closeTime:"21:00",advanceDays:14,marginEnabled:false,hourExtras:[],durations:[60],
+   billingMode:"monthly",maxWeekly:0,allowGuests:false,guestFee:0,turns:[]}];
+ return normalizeConfig(c);
+}
+function cloneConfig(src,name){
+ const c=JSON.parse(JSON.stringify(src||baseConfig(name)));
+ c.subscriptionStatus="Pendiente";c.subscriptionAmountMonth=20;c.subscriptionAmountYear=240;
+ c.name=name||((c.name||"Urbanización")+" (copia)");
+ (c.zones||[]).forEach(z=>{z.id=uid();(z.turns||[]).forEach(t=>t.id=uid());(z.hourExtras||[]).forEach(x=>x.id=uid())});
+ return normalizeConfig(c);
+}
+function canAccessStudio(w){return !!(w&&w.logged_in&&w.is_platform_admin)}
+/*ENDPURE*/
+
+async function rpc(fn,args){const{data,error}=await sb.rpc(fn,args||{});if(error)throw error;return data}
+async function boot(){
+ const{data}=await sb.auth.getSession();user=data.session?.user||null;
+ if(!user)return renderLogin();
+ try{who=await rpc("studio_whoami")}catch(e){return renderFatal(e)}
+ if(!canAccessStudio(who))return renderGate();
+ await loadState();render();
+}
+function renderFatal(e){$("app").innerHTML=`<section class="card err"><h1>No se pudo entrar</h1>
+ <p>${esc(errText(e))}</p><p class="muted">Si acabas de instalar Studio, ejecuta primero la migración en Supabase &gt; SQL Editor.</p>
+ <button class="soft" onclick="logout()">Salir</button></section>`}
+function renderLogin(){$("app").innerHTML=`<section class="card"><h1>Acceso desarrollador</h1>
+ <p class="muted">Entra con la misma cuenta de administrador que usas en CommonNest.</p>
+ <label>Correo</label><input id="email" type="email" autocomplete="username">
+ <label>Contraseña</label><input id="pass" type="password" autocomplete="current-password">
+ <button class="green" onclick="login()">Entrar a Studio</button></section>`}
+async function login(){try{const{data,error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value});
+ if(error)throw error;user=data.user;boot()}catch(e){toast(errText(e))}}
+async function logout(){await sb.auth.signOut();user=null;who=null;state=null;renderLogin()}
+function renderGate(){
+ if(who&&who.bootstrap_available){$("app").innerHTML=`<section class="card notice"><h1>Reclamar acceso de desarrollador</h1>
+  <p>Has entrado como <b>${esc(who.email)}</b>. Todavía no hay ningún desarrollador en Studio.</p>
+  <p><b>Importante:</b> reclama este acceso ahora, antes de compartir la dirección de Studio con nadie. Solo la primera persona puede reclamarlo; después quedará cerrado.</p>
+  <div class="row"><button class="green" onclick="claim()">Soy el desarrollador, reclamar acceso</button>
+  <button class="soft" onclick="logout()">Salir</button></div></section>`;return}
+ $("app").innerHTML=`<section class="card err"><h1>Sin acceso</h1>
+ <p>Esta cuenta no es la del desarrollador. CommonNest Studio es solo para Franky.</p>
+ <button class="soft" onclick="logout()">Salir</button></section>`;
+}
+async function claim(){try{who=await rpc("studio_claim_platform_admin");toast("Acceso de desarrollador reclamado");boot()}catch(e){toast(errText(e))}}
+async function loadState(){state=await rpc("studio_state");state.requests??=[];state.subscriptions??=[];state.firm_members??=[]}
+const money=n=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(+n||0);
+const reqStatus=st=>({submitted:"Enviada",in_preparation:"En preparación",published:"Publicada"}[st]||st);
+const firmSubs=fid=>(state.subscriptions||[]).filter(x=>x.firm_id===fid&&x.status!=="Cancelada");
+const subscriptionMonthlyAmount=x=>x&&x.status==="Pendiente"&&(!+x.amount_year||[120,129,240].includes(+x.amount_year))?20:Math.round(((+x?.amount_year||0)/12)*100)/100;
+const firmMonthlyTotal=fid=>firmSubs(fid).reduce((a,x)=>a+subscriptionMonthlyAmount(x),0);
+const firmName=id=>(state.firms.find(f=>f.id===id)||{}).name||"—";
+
+function render(){
+ if(view.name==="editor")return renderEditor();
+ if(view.name==="firm")return renderFirm(view.firmId);
+ const firms=state.firms.map((f,i)=>{
+  const urbas=state.urbanisations.filter(u=>u.firm_id===f.id);
+  const published=urbas.filter(u=>u.status==="published").length;
+  const drafts=urbas.length-published;
+  return `<article class="card firmcard firm${i%6}">
+   <h2>${esc(f.name)}</h2>
+   ${(f.contact_name||f.email||f.phone)?`<p class="muted">${esc(f.contact_name||"")} ${esc(f.email||"")} ${esc(f.phone||"")}</p>`:""}
+   <div class="firmmeta"><span class="pill count">${urbas.length} urbanización${urbas.length===1?"":"es"}</span>
+   ${published?`<span class="pill free">${published} publicada${published===1?"":"s"}</span>`:""}
+   ${drafts?`<span class="pill pending">${drafts} borrador${drafts===1?"":"es"}</span>`:""}${(()=>{const n=(state.requests||[]).filter(r=>r.firm_id===f.id&&r.status!=="published").length;return n?`<span class="pill pending">${n} solicitud${n===1?"":"es"} recibida${n===1?"":"s"}</span>`:""})()}</div>
+   <div class="actions"><button class="green" onclick="openFirm('${f.id}')">Urbanizaciones</button>
+   <button class="soft" onclick="editFirm('${f.id}')">Editar</button></div></article>`;
+ }).join("");
+ $("app").innerHTML=`<section class="card hero"><div class="row"><div class="grow"><h1>Administraciones de fincas</h1>
+  <p class="muted">Sesión: ${esc(who.email)} · Entra en una administración para ver solo sus urbanizaciones.</p></div>
+  <button class="soft" onclick="logout()">Salir</button></div>
+  <button class="green" onclick="editFirm()">Nueva administración</button></section>
+  ${firms?`<section class="firmgrid">${firms}</section>`
+   :'<section class="card notice empty"><h2>Empieza creando una administración</h2><p class="muted">Después entrarás en ella para crear sus urbanizaciones.</p></section>'}
+  <section class="card"><div class="row"><h2 class="grow">Administradores</h2><button class="green" onclick="editFirmAdmin()">Añadir administrador</button></div>
+  ${(state.firm_members||[]).length?(state.firm_members||[]).map(m=>adminRowHtml(m,true)).join(""):'<p class="muted">Sin administradores.</p>'}
+  </section>
+  <section class="card"><h2>Solicitudes recibidas</h2>
+  ${(()=>{const reqs=(state.requests||[]).filter(r=>r.status!=="published");return reqs.length?reqs.map(r=>{const orphan=!r.firm_id||!state.firms.some(f=>f.id===r.firm_id);return `<div class="urba row"><div class="grow"><b>${esc(r.name)}</b><br><span class="pill ${r.status==="published"?"free":"pending"}">${reqStatus(r.status)}</span> <span class="muted">${orphan?"Sin administración asignada":esc(firmName(r.firm_id))} · ${esc(r.requester_email||"")} · ${esc(new Date(r.created_at).toLocaleString("es-ES"))}</span></div><button class="soft" onclick="viewRequest('${r.id}')">Ver datos</button>${r.studio_urbanisation_id?`<button onclick="openEditor('${r.studio_urbanisation_id}')">Abrir borrador</button>`:orphan?`<select id="assignFirm-${r.id}"><option value="">Asignar a…</option>${state.firms.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("")}</select><button class="green" onclick="assignRequestFirm('${r.id}')">Asignar</button>`:`<button class="green" onclick="convertRequest('${r.id}')">Convertir en borrador</button>`}</div>`}).join(""):'<p class="muted">Sin solicitudes. Cuando un administrador envíe una desde CommonNest aparecerá aquí, sea de la administración que sea.</p>'})()}
+  </section>
+  <section class="card activity"><h2>Actividad reciente</h2>${state.audit.slice(0,8).map(a=>
+   `<p class="muted">${esc(new Date(a.created_at).toLocaleString("es-ES"))} · ${esc(a.action)} · ${esc(a.actor_email)}</p>`).join("")||'<p class="muted">Sin actividad.</p>'}</section>`;
+}
+function openFirm(firmId){view={name:"firm",firmId};render();window.scrollTo({top:0})}
+function backFirms(){view={name:"home"};render();window.scrollTo({top:0})}
+async function backToFirm(firmId){await loadState();view={name:"firm",firmId:firmId||edit?.firm_id};edit=null;render();window.scrollTo({top:0})}
+function renderFirm(firmId){
+ const f=state.firms.find(x=>x.id===firmId);
+ if(!f){view={name:"home"};return render()}
+ const urbas=state.urbanisations.filter(u=>u.firm_id===firmId);
+ $("app").innerHTML=`<section class="card darkcard subbar"><div class="row">
+  <button class="soft" onclick="backFirms()">← Administraciones</button>
+  <div class="grow"><h1>${esc(f.name)}</h1><p class="muted">${urbas.length} urbanización${urbas.length===1?"":"es"} en esta administración</p></div>
+  <button class="soft" onclick="editFirm('${f.id}')">Editar</button></div></section>
+ <section class="card"><div class="actions">
+  <button class="green" onclick="newUrba('${f.id}')">Nueva urbanización</button>
+  <button class="soft" onclick="linkExisting('${f.id}')">Vincular comunidad existente</button></div>
+  ${urbas.length?urbas.map(u=>`<div class="urba row"><div class="grow"><b>${esc(u.name)}</b><br>
+   <span class="pill ${u.status==="published"?"free":"pending"}">${u.status==="published"?"Publicada v"+u.published_version:"Borrador sin publicar"}</span>
+</div>
+   <button onclick="openEditor('${u.id}')">Abrir</button></div>`).join("")
+   :'<div class="empty"><h2>Sin urbanizaciones todavía</h2><p class="muted">Crea la primera o vincula una comunidad que ya exista en CommonNest.</p></div>'}
+  <section class="card"><h2>Solicitudes de urbanización</h2>
+   ${(()=>{const reqs=(state.requests||[]).filter(r=>r.firm_id===firmId&&r.status!=="published");
+     return reqs.length?reqs.map(r=>`<div class="urba row"><div class="grow"><b>${esc(r.name)}</b><br>
+      <span class="pill ${r.status==="published"?"free":"pending"}">${reqStatus(r.status)}</span>
+      <span class="muted"> ${esc(r.address||"")} · ${esc(r.requester_email||"")}</span></div>
+      <button class="soft" onclick="viewRequest('${r.id}')">Ver datos</button>
+      ${r.studio_urbanisation_id?`<button onclick="openEditor('${r.studio_urbanisation_id}')">Abrir borrador</button>`
+        :`<button class="green" onclick="convertRequest('${r.id}')">Convertir en borrador</button>`}</div>`).join("")
+      :'<p class="muted">Sin solicitudes. El administrador las envía desde CommonNest con lo básico y las normas.</p>'})()}
+  </section>
+  <section class="card"><h2>Suscripciones CommonNest</h2>
+   <p><b>${firmSubs(firmId).length}</b> suscripción(es) · <b>${money(firmMonthlyTotal(firmId))}/mes</b> en total</p>
+   ${firmSubs(firmId).length?firmSubs(firmId).map(x=>{const u=state.urbanisations.find(y=>y.id===x.studio_urbanisation_id);
+     return `<div class="urba row"><div class="grow"><b>${esc(u?.name||"Urbanización")}</b><br><span class="muted">${esc(x.status)} · inicio ${esc(x.starts_on)} · renovación ${esc(x.renews_on)}</span></div><b>${money(subscriptionMonthlyAmount(x))}/mes</b></div>`}).join("")
+     :'<p class="muted">Cada urbanización publicada añade su suscripción de 20 €/mes.</p>'}
+  </section>
+  <section class="card"><div class="row"><h2 class="grow">Administradores</h2><button class="green" onclick="editFirmAdmin('${firmId}')">Añadir administrador</button></div>
+   ${(()=>{const ms=(state.firm_members||[]).filter(m=>m.firm_id===firmId);
+     return ms.length?ms.map(m=>adminRowHtml(m,false)).join(""):'<p class="muted">Sin administradores.</p>'})()}
+  </section>
+  <section class="card err"><h2>Eliminar administración</h2>
+   <p class="muted">Solo se puede eliminar si no tiene urbanizaciones publicadas, comunidades reales ni suscripciones. Los borradores/solicitudes de prueba se borran solo si lo confirmas expresamente.</p>
+   <button class="danger" onclick="deleteFirmDialog('${firmId}')">Eliminar administración</button>
+  </section>
+ </section>`;
+}
+function viewRequest(id){const r=(state.requests||[]).find(x=>x.id===id);if(!r)return;
+ modal(`<h2>${esc(r.name)}</h2><p><span class="pill ${r.status==="published"?"free":"pending"}">${reqStatus(r.status)}</span></p>
+ <p><b>Administración:</b> ${r.firm_id&&state.firms.some(f=>f.id===r.firm_id)?esc(firmName(r.firm_id)):"Sin administración asignada (asígnala en Solicitudes recibidas)"}<br><b>Dirección:</b> ${esc(r.address||"—")}<br>
+ <b>Contacto:</b> ${esc(r.contact_name||"—")} · ${esc(r.contact_email||"—")} · ${esc(r.contact_phone||"—")}<br>
+ <b>Viviendas aprox.:</b> ${r.homes_approx??"—"}<br><b>Enviada por:</b> ${esc(r.requester_email||"—")}</p>
+ <h3>Zonas</h3><div class="preview rulesText">${esc(r.zones_text||"—")}</div>
+ <h3>Precios que saben</h3><div class="preview rulesText">${esc(r.prices_text||"—")}</div>
+ <h3>Normas</h3><div class="preview rulesText">${esc(r.rules_text||"—")}</div>
+ <h3>Notas</h3><div class="preview rulesText">${esc(r.notes||"—")}</div>
+ <div class="row"><button class="soft grow" onclick="closeModal()">Cerrar</button>
+ ${r.studio_urbanisation_id?`<button class="green grow" onclick="closeModal();openEditor('${r.studio_urbanisation_id}')">Abrir borrador</button>`
+   :`<button class="green grow" onclick="convertRequest('${r.id}')">Convertir en borrador</button>`}</div>`)}
+async function assignRequestFirm(id){const sel=$("assignFirm-"+id);if(!sel||!sel.value)return toast("Elige la administración");try{await rpc("studio_assign_request_firm",{p_request:id,p_firm:sel.value});await loadState();render();toast("Solicitud asignada")}catch(e){toast(errText(e))}}
+async function convertRequest(id){const r=(state.requests||[]).find(x=>x.id===id);if(r&&(!r.firm_id||!state.firms.some(f=>f.id===r.firm_id)))return toast("Asigna primero la solicitud a una administración");try{const urbaId=await rpc("studio_convert_request",{p_request:id});
+ closeModal();await loadState();openEditor(urbaId);toast("Solicitud convertida en borrador pre-rellenado")}catch(e){toast(errText(e))}}
+function adminStatus(m){return m.status==="inactive"?"Desactivado":m.user_id?"Dentro":"Invitado, sin entrar"}
+function adminRowHtml(m,showFirm){
+ return `<div class="urba row"><div class="grow"><b>${esc(m.full_name||m.email)}</b>${m.full_name?`<br><span class="muted">${esc(m.email)}</span>`:""}<br>
+ <span class="pill ${m.status==="inactive"?"pending":m.user_id?"free":"pending"}">${adminStatus(m)}</span>${showFirm?` <span class="muted">${esc(firmName(m.firm_id))}</span>`:""}</div>
+ <button class="soft" onclick="editFirmAdmin('${m.firm_id}','${m.id}')">Editar</button>
+ ${m.status!=="inactive"?`<button class="soft" onclick="inviteFirmAdmin('${m.id}')">${m.user_id?"Reenviar invitación":"Invitación"}</button>`:""}
+ <button class="soft" onclick="setFirmAdminActive('${m.id}',${m.status==="inactive"?"true":"false"})">${m.status==="inactive"?"Reactivar":"Desactivar"}</button>
+ <button class="danger" onclick="removeFirmMember('${m.id}')">Eliminar acceso</button></div>`}
+function editFirmAdmin(firmId,memberId){
+ const m=(state.firm_members||[]).find(x=>x.id===memberId)||{full_name:"",email:"",firm_id:firmId||state.firms[0]?.id||"",status:"active"};
+ if(!state.firms.length)return toast("Crea primero una administración");
+ modal(`<h2>${memberId?"Editar":"Añadir"} administrador</h2>
+  <label>Nombre</label><input id="admName" value="${esc(m.full_name||"")}">
+  <label>Correo</label><input id="admEmail" type="email" value="${esc(m.email||"")}">
+  <label>Administración</label><select id="admFirm">${state.firms.map(f=>`<option value="${f.id}" ${f.id===m.firm_id?"selected":""}>${esc(f.name)}</option>`).join("")}</select>
+  <label>Estado</label><select id="admStatus"><option value="active" ${m.status!=="inactive"?"selected":""}>Activo</option><option value="inactive" ${m.status==="inactive"?"selected":""}>Desactivado</option></select>
+  <div class="row"><button class="green" onclick="saveFirmAdmin('${memberId||""}')">${memberId?"Guardar":"Crear e invitar"}</button>
+  <button class="soft" onclick="closeModal()">Cancelar</button></div>`);
+}
+async function saveFirmAdmin(memberId){
+ const email=$("admEmail").value.trim().toLowerCase();
+ if(!email.includes("@"))return toast("Pon un correo válido");
+ try{const r=await rpc("studio_save_firm_admin",{p_member:memberId||null,p_firm:$("admFirm").value,
+  p_name:$("admName").value.trim(),p_email:email,p_status:$("admStatus").value});
+  closeModal();await loadState();render();
+  if(r?.invite_token)showAdminInvite(r);else toast("Administrador guardado");
+ }catch(e){toast(errText(e))}
+}
+function adminInviteLink(token){return COMMONNEST_URL+"/?admin="+encodeURIComponent(token)}
+function showAdminInvite(r){
+ const link=adminInviteLink(r.invite_token);
+ const msg="Hola, te he dado acceso como administrador de "+(r.firm_name||"tu administración")+" en CommonNest. Abre este enlace y crea tu contraseña con tu correo:\n"+link+"\nEs tu enlace personal, no lo compartas.";
+ modal(`<h2>Invitación de administrador</h2>
+  <p><b>${esc(r.email||"")}</b> · ${esc(r.firm_name||"")}</p>
+  <p class="muted">El correo automático a terceros aún no está activo hasta verificar el dominio. Copia el enlace o envíalo por WhatsApp. Caduca en 14 días y al regenerarlo el anterior deja de valer.</p>
+  <label>Enlace</label><input id="admInviteLink" readonly value="${esc(link)}">
+  <div class="row"><button class="green" onclick="copyAdminInvite()">Copiar enlace</button>
+  <button class="soft" onclick="whatsAppAdminInvite()">WhatsApp</button>
+  <button class="soft" onclick="closeModal()">Cerrar</button></div>`);
+ window._admInviteMsg=msg;
+}
+async function copyAdminInvite(){const link=$("admInviteLink").value;
+ try{await navigator.clipboard.writeText(link);toast("Enlace copiado")}catch(e){prompt("Copia el enlace:",link)}}
+function whatsAppAdminInvite(){window.open("https://wa.me/?text="+encodeURIComponent(window._admInviteMsg||$("admInviteLink").value),"_blank")}
+async function inviteFirmAdmin(id){
+ try{const r=await rpc("studio_invite_firm_admin",{p_member:id});await loadState();render();showAdminInvite(r)}
+ catch(e){toast(errText(e))}
+}
+async function setFirmAdminActive(id,active){
+ try{await rpc("studio_set_firm_admin_active",{p_member:id,p_active:active});await loadState();render();
+ toast(active?"Administrador reactivado":"Administrador desactivado")}catch(e){toast(errText(e))}
+}
+async function removeFirmMember(id){
+ const m=(state.firm_members||[]).find(x=>x.id===id);
+ if(!confirm("¿Eliminar el acceso de "+(m?.email||"este administrador")+"? No se borran urbanizaciones ni datos."))return;
+ try{await rpc("studio_delete_firm_admin",{p_member:id});await loadState();render();toast("Acceso eliminado")}
+ catch(e){toast(errText(e))}
+}
+function deleteFirmDialog(firmId){
+ const f=state.firms.find(x=>x.id===firmId);if(!f)return;
+ const urbas=state.urbanisations.filter(u=>u.firm_id===firmId);
+ const published=urbas.filter(u=>u.status==="published"||u.community_id).length;
+ const drafts=urbas.length-published;
+ const reqs=(state.requests||[]).filter(r=>r.firm_id===firmId&&r.status!=="published").length;
+ const subs=firmSubs(firmId).length;
+ const blocked=published>0||subs>0;
+ modal(`<h2>Eliminar administración</h2>
+  <p><b>${esc(f.name)}</b></p>
+  <p>Publicadas/comunidades reales: <b>${published}</b><br>Borradores: <b>${drafts}</b><br>Solicitudes pendientes: <b>${reqs}</b><br>Suscripciones: <b>${subs}</b></p>
+  ${blocked?'<p><b>No se puede eliminar:</b> tiene datos reales o suscripciones. No se borrará nada.</p>':`
+  ${(drafts||reqs)?`<label><input type="checkbox" id="delFirmDrafts" style="width:auto"> Borrar también esos borradores y solicitudes de prueba</label>`:""}
+  <label>Escribe el nombre exacto para confirmar</label><input id="delFirmName" placeholder="${esc(f.name)}">`}
+  <div class="row">${blocked?"":`<button class="danger" onclick="deleteFirm('${firmId}')">Eliminar definitivamente</button>`}
+  <button class="soft" onclick="closeModal()">Cancelar</button></div>`);
+}
+async function deleteFirm(firmId){
+ const f=state.firms.find(x=>x.id===firmId);
+ const typed=$("delFirmName")?.value||"";
+ if(typed!==f.name)return toast("Escribe el nombre exacto de la administración");
+ const delDrafts=!!$("delFirmDrafts")?.checked;
+ try{await rpc("studio_delete_firm",{p_firm:firmId,p_confirm_name:typed,p_delete_drafts:delDrafts});
+  closeModal();view={name:"home"};await loadState();render();toast("Administración eliminada")}
+ catch(e){toast(errText(e))}
+}
+
+function modal(html){const m=document.createElement("div");m.className="modal";m.id="modal";
+ m.innerHTML=`<div class="sheet">${html}</div>`;document.body.appendChild(m)}
+function closeModal(){$("modal")?.remove()}
+function editFirm(id){
+ const f=state.firms.find(x=>x.id===id)||{name:"",contact_name:"",email:"",phone:"",notes:""};
+ modal(`<h2>${id?"Editar":"Nueva"} administración</h2>
+  <label>Nombre</label><input id="fName" value="${esc(f.name)}">
+  <label>Persona de contacto</label><input id="fContact" value="${esc(f.contact_name||"")}">
+  ${id?`<label>Correo de contacto</label><input id="fEmail" type="email" value="${esc(f.email||"")}">`:`<label>Nombre del administrador</label><input id="fAdminName" placeholder="Nombre y apellidos">
+  <label>Correo del administrador</label><input id="fAdminEmail" type="email" placeholder="administracion@…">`}
+  <label>Teléfono</label><input id="fPhone" value="${esc(f.phone||"")}">
+  <label>Notas</label><textarea id="fNotes" rows="3">${esc(f.notes||"")}</textarea>
+  <div class="row"><button class="green" onclick="saveFirm('${id||""}')">${id?"Guardar":"Crear e invitar"}</button>
+  <button class="soft" onclick="closeModal()">Cancelar</button></div>`);
+}
+async function saveFirm(id){
+ try{
+  if(!id){
+   const email=$("fAdminEmail").value.trim().toLowerCase();
+   if(!email.includes("@"))return toast("Pon el correo del administrador");
+   const r=await rpc("studio_create_firm_with_admin",{p_name:$("fName").value,p_contact:$("fContact").value,
+    p_phone:$("fPhone").value,p_notes:$("fNotes").value,p_admin_name:$("fAdminName").value.trim(),p_admin_email:email});
+   closeModal();await loadState();
+   if(r?.firm_id&&state.firms.some(f=>f.id===r.firm_id))view={name:"firm",firmId:r.firm_id};
+   render();
+   if(r?.invite_token)showAdminInvite(r);else toast("Administración creada");
+   return;
+  }
+  await rpc("studio_save_firm",{p_id:id,p_name:$("fName").value,p_contact:$("fContact").value,
+   p_email:$("fEmail").value,p_phone:$("fPhone").value,p_notes:$("fNotes").value});
+  closeModal();await loadState();render();toast("Administración guardada");
+ }catch(e){toast(errText(e))}
+}
+function newUrba(firmId){
+ const others=state.urbanisations;
+ modal(`<h2>Nueva urbanización</h2><p class="muted">En ${esc(firmName(firmId))}. Nace como borrador: ningún vecino la ve hasta que publiques.</p>
+  <label>Nombre</label><input id="uName" placeholder="Urbanización…">
+  <label>Plantilla</label><select id="uTpl"><option value="sala">Solo sala común</option>
+  <option value="sala-padel" selected>Sala + pádel</option><option value="completa">Completa básica (sala, pádel y multiusos)</option></select>
+  ${others.length?`<label>O clonar configuración de…</label><select id="uClone"><option value="">No clonar, usar plantilla</option>
+   ${others.map(u=>`<option value="${u.id}">${esc(u.name)} (${esc(firmName(u.firm_id))})</option>`).join("")}</select>
+   <p class="muted">Clonar copia zonas, precios y normas. Nunca vecinos, reservas ni pagos.</p>`:""}
+  <div class="row"><button class="green" onclick="createUrba('${firmId}')">Crear borrador</button>
+  <button class="soft" onclick="closeModal()">Cancelar</button></div>`);
+}
+async function createUrba(firmId){
+ const name=$("uName").value.trim();if(!name)return toast("Pon un nombre");
+ const cloneId=$("uClone")?.value;
+ let cfg;
+ if(cloneId){const src=state.urbanisations.find(u=>u.id===cloneId);cfg=cloneConfig(src.draft_config,name)}
+ else cfg=templateConfig($("uTpl").value,name);
+ try{const id=await rpc("studio_create_urbanisation",{p_firm:firmId,p_config:cfg,p_manager_email:""});
+  closeModal();await loadState();openEditor(id);toast("Borrador creado")}catch(e){toast(errText(e))}
+}
+function linkExisting(firmId){
+ if(!state.unlinked_communities.length)return toast("No hay comunidades sin vincular");
+ modal(`<h2>Vincular comunidad existente</h2><p class="muted">Su configuración actual queda como versión 1. No se toca nada de esa comunidad.</p>
+  <label>Comunidad</label><select id="lComm">${state.unlinked_communities.map(c=>
+   `<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select>
+  <div class="row"><button class="green" onclick="doLink('${firmId}')">Vincular</button>
+  <button class="soft" onclick="closeModal()">Cancelar</button></div>`);
+}
+async function doLink(firmId){try{const id=await rpc("studio_link_existing",{p_firm:firmId,
+ p_community:$("lComm").value,p_manager_email:""});
+ closeModal();await loadState();openEditor(id);toast("Comunidad vinculada sin tocarla")}catch(e){toast(errText(e))}}
+
+function openEditor(id){
+ const u=state.urbanisations.find(x=>x.id===id);
+ edit={id,firm_id:u.firm_id,manager_email:"",
+  cfg:normalizeConfig(JSON.parse(JSON.stringify(u.draft_config||baseConfig(u.name))),"")};
+ view={name:"editor",firmId:u.firm_id};renderEditor();window.scrollTo({top:0});
+}
+const num=(id,v)=>`<input id="${id}" type="number" step="any" value="${esc(v??"")}">`;
+const txt=(id,v,ph)=>`<input id="${id}" value="${esc(v??"")}" placeholder="${esc(ph||"")}">`;
+function zoneHtml(z,i){
+ const turns=(z.turns||[]).map((t,j)=>`<div class="row"><div class="grow"><label>Turno</label>${txt(`t_${i}_${j}_label`,t.label)}</div>
+  <div><label>Desde</label><input id="t_${i}_${j}_start" type="time" value="${esc(t.start)}"></div>
+  <div><label>Hasta</label><input id="t_${i}_${j}_end" type="time" value="${esc(t.end)}"></div>
+  <button class="danger" onclick="removeTurn(${i},${j})">Quitar</button></div>`).join("");
+ const durs=[30,45,60,90].map(d=>`<label><input type="checkbox" id="d_${i}_${d}" ${(z.durations||[]).includes(d)?"checked":""}>${d} min</label>`).join("");
+ return `<div class="zonebox"><div class="row"><h3 class="grow">Zona ${i+1}</h3>
+  <button class="danger" onclick="removeZone(${i})">Quitar zona</button></div>
+  <div class="grid"><div><label>Nombre</label>${txt(`z_${i}_name`,z.name)}</div>
+  <div><label>Tipo</label><select id="z_${i}_type"><option value="turns" ${z.type==="turns"?"selected":""}>Turnos (sala)</option>
+  <option value="hourly" ${z.type==="hourly"?"selected":""}>Por horas (pista)</option></select></div>
+  <div><label>Precio de esta zona €</label>${num(`z_${i}_fee`,z.fee)}</div>
+  <div><label>Fianza de esta zona €</label>${num(`z_${i}_deposit`,z.deposit)}</div></div>
+  <label>Días reservables de esta zona</label><div class="checks">${DAYS.map((d,di)=>`<label><input type="checkbox" id="zd_${i}_${di}" ${(z.allowedDays||[]).includes(di)?"checked":""}>${d.slice(0,3)}</label>`).join("")}</div>
+  ${z.type==="hourly"?`<p class="muted"><b>Primero que solicita.</b> Sin margen ni máximo anual de sala. Extras por hora: ${(z.hourExtras||[]).map(x=>esc(x.label)+" "+esc(x.start)+"–"+esc(x.end)).join(" · ")||"ninguno; se ajustan en CommonNest > Ajustes > Zonas"}.</p><div class="grid"><div><label>Abre</label><input id="z_${i}_open" type="time" value="${esc(z.openTime)}"></div>
+   <div><label>Cierra</label><input id="z_${i}_close" type="time" value="${esc(z.closeTime)}"></div>
+   <div><label>Antelación máxima de esta pista (días)</label>${num(`z_${i}_advance`,z.advanceDays??14)}</div>
+   <div><label>Máximo semanal por vivienda (0 = sin máximo)</label>${num(`z_${i}_maxWeekly`,z.maxWeekly??0)}</div>
+   <div><label>Cobro</label><select id="z_${i}_billing"><option value="monthly" ${z.billingMode!=="upfront"?"selected":""}>Cuenta mensual</option>
+   <option value="upfront" ${z.billingMode==="upfront"?"selected":""}>Pago por reserva</option></select></div></div>
+   <label>Duraciones permitidas</label><div class="checks">${durs}</div>`
+  :`<p class="muted"><b>Sala común:</b> antelación, margen, adjudicación y máximo anual están en Normas comunes y de sala.</p>${turns}<button class="soft" onclick="addTurn(${i})">Añadir turno</button>`}
+ </div>`;
+}
+function renderEditor(){
+ const u=state.urbanisations.find(x=>x.id===edit.id),c=edit.cfg;
+ const errs=validateConfig(syncRules(JSON.parse(JSON.stringify(c))));
+ $("app").innerHTML=`<section class="card"><div class="row"><button class="soft" onclick="backToFirm('${edit.firm_id}')">← ${esc(firmName(edit.firm_id))}</button>
+  <div class="grow"><h1>${esc(c.name)}</h1><p class="muted">${esc(firmName(edit.firm_id))} ·
+  ${u.status==="published"?"Publicada v"+u.published_version:"Borrador sin publicar"} ·
+  Los cambios son borrador hasta pulsar Publicar.</p></div></div>
+  ${errs.length?`<div class="card err"><h2>Antes de publicar, corrige:</h2>${errs.map(e=>`<p>• ${esc(e)}</p>`).join("")}</div>`
+   :'<div class="card ok"><b>Configuración coherente.</b> Puedes guardar el borrador o publicar.</div>'}
+  <div class="row"><button class="soft" onclick="saveDraft()">Guardar borrador</button>
+  <button class="amber" onclick="preview()">Vista previa</button>
+  <button class="green" onclick="publish()">Publicar</button></div></section>
+
+ ${c.requestInfo?`<section class="card notice"><h2>Datos de la solicitud</h2>
+  <p><b>Dirección:</b> ${esc(c.requestInfo.address||"—")} · <b>Viviendas aprox.:</b> ${c.requestInfo.homesApprox??"—"}<br>
+  <b>Contacto:</b> ${esc(c.requestInfo.contactName||"—")} · ${esc(c.requestInfo.contactEmail||"—")} · ${esc(c.requestInfo.contactPhone||"—")}</p>
+  <p><b>Zonas que dijeron:</b> ${esc(c.requestInfo.zonesText||"—")}</p>
+  <p><b>Precios que saben:</b> ${esc(c.requestInfo.pricesText||"—")}</p>
+  ${c.requestInfo.notes?`<p><b>Notas:</b> ${esc(c.requestInfo.notes)}</p>`:""}</section>`:""}
+ <section class="card"><h2>Suscripción CommonNest</h2>
+  ${(()=>{const sub=(state.subscriptions||[]).find(x=>x.studio_urbanisation_id===edit.id);
+    return sub?`<p><b>${money(subscriptionMonthlyAmount(sub))}/mes</b> · ${esc(sub.status)} · inicio ${esc(sub.starts_on)} · renovación ${esc(sub.renews_on)}</p>`
+      :'<p class="muted">Nacerá al publicar a 20 €/mes. Solicitar y preparar el borrador no cobra nada.</p>'})()}
+  <div class="grid"><div><label>Importe €/mes por urbanización</label>${num("c_sub_amount",c.subscriptionAmountMonth??20)}</div>
+  <div><label>Estado</label><select id="c_sub_status">${["Pendiente","Activa","Pausada","Cancelada"].map(x=>`<option ${x===(c.subscriptionStatus||"Pendiente")?"selected":""}>${x}</option>`).join("")}</select></div></div>
+  <button class="soft" onclick="saveSubscription()">Guardar suscripción</button>
+  <p class="muted">Precio decidido: 20 €/mes por urbanización.</p></section>
+
+ <section class="card"><h2>Datos</h2><div class="grid">
+  <div><label>Nombre</label>${txt("c_name",c.name)}</div>
+  <div><label>Administración</label><select id="c_firm">${state.firms.map(f=>
+   `<option value="${f.id}" ${f.id===edit.firm_id?"selected":""}>${esc(f.name)}</option>`).join("")}</select></div>
+  <div><label>Color</label><select id="c_color">${["blue","green","purple","orange","pink","teal"].map(x=>
+   `<option ${c.color===x?"selected":""}>${x}</option>`).join("")}</select></div>
+  <div><label>IBAN de la comunidad</label>${txt("c_iban",c.iban)}</div>
+ </div>
+
+ </section>
+
+ <section class="card"><h2>Normas comunes y de sala común</h2><p class="muted">Precio, fianza y días están solo en cada zona. Pádel: primero que solicita, con su antelación en su zona.</p><div class="grid">
+  <div><label>Antelación máxima de sala (días)</label>${num("c_advance",c.advanceDays)}</div>
+  <div><label>Margen de confirmación de sala (días)</label>${num("c_priority",c.priorityDays)}</div>
+  <div><label>Reparto</label><select id="c_alloc"><option value="priority" ${c.allocationMode==="priority"?"selected":""}>Sala: prioridad a quien menos salas reserva</option>
+  <option value="limit" ${c.allocationMode==="limit"?"selected":""}>Sala: límite anual</option></select></div>
+  <div><label>Máximo de sala al año por vivienda</label>${num("c_limit",c.annualLimit)}</div>
+  <div><label>Cancelación sin perder cuota (días)</label>${num("c_cancel",c.cancellationDays)}</div>
+  <div><label>Plazo de pago (horas)</label>${num("c_payhours",c.paymentHours)}</div>
+  <div><label>Gestión</label><select id="c_mgmt"><option value="auto" ${c.managementMode==="auto"?"selected":""}>Automática</option>
+  <option value="manual" ${c.managementMode==="manual"?"selected":""}>Confirmación manual</option></select></div>
+  <div><label>Bloqueo por impago</label><select id="c_debt"><option value="manual" ${c.debtBlockMode==="manual"?"selected":""}>Manual</option>
+  <option value="auto" ${c.debtBlockMode==="auto"?"selected":""}>Automático</option>
+  <option value="off" ${c.debtBlockMode==="off"?"selected":""}>Sin bloqueo</option></select></div>
+  <div><label>Bloqueo auto: importe €</label>${num("c_debtamt",c.debtBlockAmount)}</div>
+  <div><label>Bloqueo auto: días de retraso</label>${num("c_debtdays",c.debtBlockAfterDays)}</div>
+  <div><label>Concepto transferencia</label>${txt("c_concept",c.paymentConcept)}</div>
+ </div>
+ <label>Normas de conducta comunes (sin cifras ni horarios)</label>
+ <textarea id="c_rules" rows="9">${esc(String(c.rules||"").split(RULES_MARK)[0].trim())}</textarea>
+ <p class="muted">Al guardar, Studio añade debajo el resumen generado, separado por sala y pista.</p>
+ <div class="preview rulesText">${esc(rulesSummary(c))}</div></section>
+
+ <section class="card"><h2>Zonas</h2>${c.zones.map(zoneHtml).join("")}
+  <div class="row"><button class="soft" onclick="addZone('sala')">Añadir sala por turnos</button>
+  <button class="soft" onclick="addZone('padel')">Añadir pista por horas</button></div></section>
+
+ <section class="card"><h2>Historial de versiones</h2>
+  ${(u.versions||[]).map(v=>`<div class="row" style="border-top:1px solid #dbeaf5;padding:9px 0">
+   <div class="grow"><b>v${v.version}</b> · ${esc(v.action)} · ${esc(v.actor_email)}<br>
+   <span class="muted">${esc(new Date(v.created_at).toLocaleString("es-ES"))}</span></div>
+   ${v.version!==u.published_version?`<button class="amber" onclick="rollback(${v.version})">Volver a esta versión</button>`:'<span class="pill free">Actual</span>'}
+  </div>`).join("")||'<p class="muted">Todavía sin publicar.</p>'}</section>`;
+}
+function readEditor(){
+ const c=edit.cfg;
+ c.name=$("c_name").value.trim();edit.firm_id=$("c_firm").value;c.color=$("c_color").value;
+ edit.manager_email="";c.iban=$("c_iban").value.trim();
+ c.adminEmail="";
+ c.advanceDays=+$("c_advance").value;c.priorityDays=+$("c_priority").value;
+ c.allocationMode=$("c_alloc").value;c.annualLimit=+$("c_limit").value;
+ c.cancellationDays=+$("c_cancel").value;c.paymentHours=+$("c_payhours").value;
+ c.managementMode=$("c_mgmt").value;c.debtBlockMode=$("c_debt").value;
+ c.debtBlockAmount=+$("c_debtamt").value;c.debtBlockAfterDays=+$("c_debtdays").value;
+ c.paymentConcept=$("c_concept").value;c.rules=$("c_rules").value;
+ c.subscriptionAmountMonth=Math.max(0,+$("c_sub_amount").value||0);c.subscriptionAmountYear=c.subscriptionAmountMonth*12;c.subscriptionStatus=$("c_sub_status").value;
+ c.zones.forEach((z,i)=>{
+  z.name=$(`z_${i}_name`).value.trim();z.type=$(`z_${i}_type`).value;
+  z.fee=Math.max(0,+$("z_"+i+"_fee").value||0);z.deposit=Math.max(0,+$("z_"+i+"_deposit").value||0);z.allowedDays=[0,1,2,3,4,5,6].filter(di=>$("zd_"+i+"_"+di)?.checked);
+  if(z.type==="hourly"&&$("z_"+i+"_open")){
+   z.openTime=$("z_"+i+"_open").value;z.closeTime=$("z_"+i+"_close").value;
+   z.advanceDays=Math.max(1,+$("z_"+i+"_advance")?.value||14);z.maxWeekly=Math.max(0,+$("z_"+i+"_maxWeekly")?.value||0);
+   z.billingMode=$("z_"+i+"_billing").value;
+   z.durations=[30,45,60,90].filter(d=>$("d_"+i+"_"+d)?.checked);
+  }
+  (z.turns||[]).forEach((t,j)=>{if($(`t_${i}_${j}_label`)){
+   t.label=$(`t_${i}_${j}_label`).value;t.start=$(`t_${i}_${j}_start`).value;t.end=$(`t_${i}_${j}_end`).value}});
+ });
+ normalizeConfig(c,"");return c;
+}
+function addZone(kind){readEditor();edit.cfg.zones.push(kind==="padel"?padelZone():salaZone());renderEditor()}
+function removeZone(i){readEditor();edit.cfg.zones.splice(i,1);renderEditor()}
+function addTurn(i){readEditor();edit.cfg.zones[i].turns.push({id:uid(),label:"Turno",start:"10:00",end:"14:00"});renderEditor()}
+function removeTurn(i,j){readEditor();edit.cfg.zones[i].turns.splice(j,1);renderEditor()}
+async function saveSubscription(){try{readEditor();await saveDraft(true);
+ const r=await rpc("studio_save_subscription",{p_urba:edit.id,p_amount:(+$("c_sub_amount").value||0)*12,p_status:$("c_sub_status").value});
+ await loadState();openEditor(edit.id);toast(r.renews_on?"Suscripción guardada. Renovación "+r.renews_on:"Suscripción guardada en el borrador; nacerá al publicar")}catch(e){toast(errText(e))}}
+async function saveDraft(silent){
+ const c=readEditor();
+ const r=await rpc("studio_save_draft",{p_id:edit.id,p_firm:edit.firm_id,p_config:c,p_manager_email:""});
+ if(!silent){toast(r.errors&&r.errors.length?"Borrador guardado, pero aún no se puede publicar":"Borrador guardado");
+  await loadState();renderEditor()}
+ return r;
+}
+async function publish(){
+ if(busy)return;busy=true;
+ try{const c=readEditor();const errs=validateConfig(c);
+  if(errs.length){toast("No se puede publicar: "+errs[0]);renderEditor();return}
+  await saveDraft(true);
+  const r=await rpc("studio_publish",{p_id:edit.id});
+  await loadState();renderEditor();toast("Publicada la versión "+r.version+". Suscripción: "+money(subscriptionMonthlyAmount(r.subscription||{status:edit.cfg.subscriptionStatus,amount_year:edit.cfg.subscriptionAmountYear}))+"/mes.");
+ }catch(e){toast(errText(e))}finally{busy=false}
+}
+async function rollback(v){
+ if(!confirm("¿Volver a la versión "+v+"? Se publicará como versión nueva y quedará en el historial."))return;
+ try{const r=await rpc("studio_rollback",{p_id:edit.id,p_version:v});
+  await loadState();openEditor(edit.id);toast("Vuelta atrás hecha: ahora es la versión "+r.version)}
+ catch(e){toast(errText(e))}
+}
+function preview(){
+ const c=readEditor();const errs=validateConfig(c);
+ modal(`<h2>Vista previa</h2>
+  <h3>Como lo ve el vecino</h3><div class="preview"><b>${esc(c.name)}</b>
+  ${c.zones.map(z=>`<p>• ${esc(z.name)} — ${z.type==="hourly"
+    ?`${esc(z.openTime)} a ${esc(z.closeTime)}, duraciones ${(z.durations||[]).join("/")} min, ${z.fee||0} €`
+    :(z.turns||[]).map(t=>esc(t.label)+" "+esc(t.start)+"–"+esc(t.end)).join(" · ")+`, ${z.fee||0} € + ${z.deposit??c.deposit} € fianza`}</p>`).join("")}
+  <div class="rulesText">${esc(c.rules)}</div></div>
+  <h3>Como lo ve el administrador</h3><div class="preview">
+  <p>Gestión: ${c.managementMode==="manual"?"confirmación manual":"automática"} · Pago en ${c.paymentHours} h · Cancelación ${c.cancellationDays} días<br>
+  Sala: antelación ${c.advanceDays} días · margen ${c.priorityDays} días · ${c.allocationMode==="limit"?"máximo "+c.annualLimit+" al año":"prioridad por menos salas"}<br>
+  Pistas: primero que solicita, cada una con su antelación en Zonas.</p>
+  <p>Administradores: los de ${esc(firmName(edit.firm_id))}.</p></div>
+  ${errs.length?`<div class="card err"><b>No se puede publicar:</b>${errs.map(e=>`<p>• ${esc(e)}</p>`).join("")}</div>`
+   :'<div class="card ok"><b>Coherente.</b> Lista para publicar.</div>'}
+  <button class="soft" onclick="closeModal()">Cerrar</button>`);
+}
+boot();
+</script></body></html>
