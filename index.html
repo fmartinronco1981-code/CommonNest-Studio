@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CommonNest Studio · v1.5</title><meta name="theme-color" content="#102f4a">
+<title>CommonNest Studio · v1.7</title><meta name="theme-color" content="#102f4a">
 <style>
 *{box-sizing:border-box}html{overflow-x:hidden}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 15% -10%,#315f83 0,transparent 60%),linear-gradient(180deg,#183a56,#274b68 45%,#1d3d59);color:#17324a;padding-bottom:42px;min-height:100vh}
 #topbar{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,#123650,#0e2c44);box-shadow:0 5px 0 rgba(5,25,42,.55),0 14px 28px rgba(0,0,0,.28)}
@@ -28,7 +28,7 @@ label{font-weight:850;font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;a
 .subbar{position:sticky;top:62px;z-index:50}.urba{border-top:1px solid #c9deee;padding:13px 0}.urba:first-of-type{border-top:0}.empty{text-align:center;padding:24px 14px}.activity p{margin:7px 0}
 @media(max-width:640px){main{padding:10px}.card{padding:14px;border-radius:17px}h1{font-size:24px}.subtitle{display:none}header{padding:9px 12px}.logo{font-size:19px}.subbar{top:52px}input,select,textarea{font-size:16px}button{min-height:48px;padding:11px 13px}.actions button{flex:1 1 140px}}
 </style></head><body>
-<div id="topbar"><header><div><div class="logo">Common<span>Nest</span> Studio</div><div class="subtitle">Solo desarrollador · crear urbanizaciones sin tocar código</div></div><span class="badge">v1.5</span></header></div>
+<div id="topbar"><header><div><div class="logo">Common<span>Nest</span> Studio</div><div class="subtitle">Solo desarrollador · crear urbanizaciones sin tocar código</div></div><span class="badge">v1.7</span></header></div>
 <main id="app"><section class="card"><h1>Cargando…</h1></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -80,6 +80,10 @@ function normalizeConfig(c,managerEmail=""){
   z.hourExtras.forEach(x=>{x.id??=uid();x.type=x.type==="percent"?"percent":"fixed";x.value=+x.value||0;x.label=x.label||"Extra";x.days=Array.isArray(x.days)&&x.days.length?x.days:[0,1,2,3,4,5,6]});
  });
  c.adminEmail="";
+ c.subscriptionStatus=c.subscriptionStatus||"Pendiente";
+ if(+c.subscriptionAmountMonth>0){c.subscriptionAmountYear=(+c.subscriptionAmountMonth)*12}
+ else if(c.subscriptionStatus==="Pendiente"||!(+c.subscriptionAmountYear>0)||[120,129,240].includes(+c.subscriptionAmountYear)){c.subscriptionAmountMonth=20;c.subscriptionAmountYear=240}
+ else{c.subscriptionAmountMonth=Math.round(((+c.subscriptionAmountYear||0)/12)*100)/100}
  delete c.fee;delete c.deposit;delete c.allowedDays;
  return syncRules(c);
 }
@@ -113,7 +117,7 @@ function baseConfig(name){return{name:name||"Nueva urbanización",color:"blue",i
  advanceDays:30,priorityDays:14,allocationMode:"priority",annualLimit:2,
  cancellationDays:7,paymentHours:48,managementMode:"auto",confirmer:"admin",oneTurnPerDay:true,
  monthlyDueDays:7,debtBlockMode:"manual",debtBlockAmount:0,
- debtBlockAfterDays:0,paymentConcept:"Reserva zona común",subscriptionAmountYear:120,subscriptionStatus:"Pendiente",
+ debtBlockAfterDays:0,paymentConcept:"Reserva zona común",subscriptionAmountMonth:20,subscriptionAmountYear:240,subscriptionStatus:"Pendiente",
  rules:"Dejar la zona limpia y recogida, respetar los horarios y hacerse responsable de los invitados y de cualquier daño.",
  privacy:"Datos solo para gestionar las reservas de la comunidad.",zones:[]}}
 function salaZone(){return{id:uid(),name:"Sala común",type:"turns",fee:50,deposit:100,allowedDays:[0,1,2,3,4,5,6],
@@ -135,6 +139,7 @@ function templateConfig(kind,name){
 }
 function cloneConfig(src,name){
  const c=JSON.parse(JSON.stringify(src||baseConfig(name)));
+ c.subscriptionStatus="Pendiente";c.subscriptionAmountMonth=20;c.subscriptionAmountYear=240;
  c.name=name||((c.name||"Urbanización")+" (copia)");
  (c.zones||[]).forEach(z=>{z.id=uid();(z.turns||[]).forEach(t=>t.id=uid());(z.hourExtras||[]).forEach(x=>x.id=uid())});
  return normalizeConfig(c);
@@ -176,7 +181,8 @@ async function loadState(){state=await rpc("studio_state");state.requests??=[];s
 const money=n=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(+n||0);
 const reqStatus=st=>({submitted:"Enviada",in_preparation:"En preparación",published:"Publicada"}[st]||st);
 const firmSubs=fid=>(state.subscriptions||[]).filter(x=>x.firm_id===fid&&x.status!=="Cancelada");
-const firmAnnualTotal=fid=>firmSubs(fid).reduce((a,x)=>a+(+x.amount_year||0),0);
+const subscriptionMonthlyAmount=x=>x&&x.status==="Pendiente"&&(!+x.amount_year||[120,129,240].includes(+x.amount_year))?20:Math.round(((+x?.amount_year||0)/12)*100)/100;
+const firmMonthlyTotal=fid=>firmSubs(fid).reduce((a,x)=>a+subscriptionMonthlyAmount(x),0);
 const firmName=id=>(state.firms.find(f=>f.id===id)||{}).name||"—";
 
 function render(){
@@ -239,18 +245,18 @@ function renderFirm(firmId){
         :`<button class="green" onclick="convertRequest('${r.id}')">Convertir en borrador</button>`}</div>`).join("")
       :'<p class="muted">Sin solicitudes. El administrador las envía desde CommonNest con lo básico y las normas.</p>'})()}
   </section>
-  <section class="card"><h2>Anualidades CommonNest</h2>
-   <p><b>${firmSubs(firmId).length}</b> anualidad(es) · <b>${money(firmAnnualTotal(firmId))}/año</b> en total</p>
+  <section class="card"><h2>Suscripciones CommonNest</h2>
+   <p><b>${firmSubs(firmId).length}</b> suscripción(es) · <b>${money(firmMonthlyTotal(firmId))}/mes</b> en total</p>
    ${firmSubs(firmId).length?firmSubs(firmId).map(x=>{const u=state.urbanisations.find(y=>y.id===x.studio_urbanisation_id);
-     return `<div class="urba row"><div class="grow"><b>${esc(u?.name||"Urbanización")}</b><br><span class="muted">${esc(x.status)} · inicio ${esc(x.starts_on)} · renovación ${esc(x.renews_on)}</span></div><b>${money(x.amount_year)}/año</b></div>`}).join("")
-     :'<p class="muted">Cada urbanización publicada añade su propia anualidad.</p>'}
+     return `<div class="urba row"><div class="grow"><b>${esc(u?.name||"Urbanización")}</b><br><span class="muted">${esc(x.status)} · inicio ${esc(x.starts_on)} · renovación ${esc(x.renews_on)}</span></div><b>${money(subscriptionMonthlyAmount(x))}/mes</b></div>`}).join("")
+     :'<p class="muted">Cada urbanización publicada añade su suscripción de 20 €/mes.</p>'}
   </section>
   <section class="card"><div class="row"><h2 class="grow">Administradores</h2><button class="green" onclick="editFirmAdmin('${firmId}')">Añadir administrador</button></div>
    ${(()=>{const ms=(state.firm_members||[]).filter(m=>m.firm_id===firmId);
      return ms.length?ms.map(m=>adminRowHtml(m,false)).join(""):'<p class="muted">Sin administradores.</p>'})()}
   </section>
   <section class="card err"><h2>Eliminar administración</h2>
-   <p class="muted">Solo se puede eliminar si no tiene urbanizaciones publicadas, comunidades reales ni anualidades. Los borradores/solicitudes de prueba se borran solo si lo confirmas expresamente.</p>
+   <p class="muted">Solo se puede eliminar si no tiene urbanizaciones publicadas, comunidades reales ni suscripciones. Los borradores/solicitudes de prueba se borran solo si lo confirmas expresamente.</p>
    <button class="danger" onclick="deleteFirmDialog('${firmId}')">Eliminar administración</button>
   </section>
  </section>`;
@@ -298,10 +304,10 @@ async function saveFirmAdmin(memberId){
   if(r?.invite_token)showAdminInvite(r);else toast("Administrador guardado");
  }catch(e){toast(errText(e))}
 }
-function adminInviteLink(token){return COMMONNEST_URL+"#admin="+token}
+function adminInviteLink(token){return COMMONNEST_URL+"/?admin="+encodeURIComponent(token)}
 function showAdminInvite(r){
  const link=adminInviteLink(r.invite_token);
- const msg="Hola, te he dado acceso como administrador de "+(r.firm_name||"tu administración")+" en CommonNest. Abre este enlace y crea tu contraseña con tu correo: "+link;
+ const msg="Hola, te he dado acceso como administrador de "+(r.firm_name||"tu administración")+" en CommonNest. Abre este enlace y crea tu contraseña con tu correo:\n"+link+"\nEs tu enlace personal, no lo compartas.";
  modal(`<h2>Invitación de administrador</h2>
   <p><b>${esc(r.email||"")}</b> · ${esc(r.firm_name||"")}</p>
   <p class="muted">El correo automático a terceros aún no está activo hasta verificar el dominio. Copia el enlace o envíalo por WhatsApp. Caduca en 14 días y al regenerarlo el anterior deja de valer.</p>
@@ -338,8 +344,8 @@ function deleteFirmDialog(firmId){
  const blocked=published>0||subs>0;
  modal(`<h2>Eliminar administración</h2>
   <p><b>${esc(f.name)}</b></p>
-  <p>Publicadas/comunidades reales: <b>${published}</b><br>Borradores: <b>${drafts}</b><br>Solicitudes pendientes: <b>${reqs}</b><br>Anualidades: <b>${subs}</b></p>
-  ${blocked?'<p><b>No se puede eliminar:</b> tiene datos reales o anualidades. No se borrará nada.</p>':`
+  <p>Publicadas/comunidades reales: <b>${published}</b><br>Borradores: <b>${drafts}</b><br>Solicitudes pendientes: <b>${reqs}</b><br>Suscripciones: <b>${subs}</b></p>
+  ${blocked?'<p><b>No se puede eliminar:</b> tiene datos reales o suscripciones. No se borrará nada.</p>':`
   ${(drafts||reqs)?`<label><input type="checkbox" id="delFirmDrafts" style="width:auto"> Borrar también esos borradores y solicitudes de prueba</label>`:""}
   <label>Escribe el nombre exacto para confirmar</label><input id="delFirmName" placeholder="${esc(f.name)}">`}
   <div class="row">${blocked?"":`<button class="danger" onclick="deleteFirm('${firmId}')">Eliminar definitivamente</button>`}
@@ -472,14 +478,14 @@ function renderEditor(){
   <p><b>Zonas que dijeron:</b> ${esc(c.requestInfo.zonesText||"—")}</p>
   <p><b>Precios que saben:</b> ${esc(c.requestInfo.pricesText||"—")}</p>
   ${c.requestInfo.notes?`<p><b>Notas:</b> ${esc(c.requestInfo.notes)}</p>`:""}</section>`:""}
- <section class="card"><h2>Anualidad CommonNest</h2>
+ <section class="card"><h2>Suscripción CommonNest</h2>
   ${(()=>{const sub=(state.subscriptions||[]).find(x=>x.studio_urbanisation_id===edit.id);
-    return sub?`<p><b>${money(sub.amount_year)}/año</b> · ${esc(sub.status)} · inicio ${esc(sub.starts_on)} · renovación ${esc(sub.renews_on)}</p>`
-      :'<p class="muted">Nacerá al publicar. Solicitar y preparar el borrador no cobra nada.</p>'})()}
-  <div class="grid"><div><label>Importe €/año</label>${num("c_sub_amount",c.subscriptionAmountYear??120)}</div>
+    return sub?`<p><b>${money(subscriptionMonthlyAmount(sub))}/mes</b> · ${esc(sub.status)} · inicio ${esc(sub.starts_on)} · renovación ${esc(sub.renews_on)}</p>`
+      :'<p class="muted">Nacerá al publicar a 20 €/mes. Solicitar y preparar el borrador no cobra nada.</p>'})()}
+  <div class="grid"><div><label>Importe €/mes por urbanización</label>${num("c_sub_amount",c.subscriptionAmountMonth??20)}</div>
   <div><label>Estado</label><select id="c_sub_status">${["Pendiente","Activa","Pausada","Cancelada"].map(x=>`<option ${x===(c.subscriptionStatus||"Pendiente")?"selected":""}>${x}</option>`).join("")}</select></div></div>
-  <button class="soft" onclick="saveSubscription()">Guardar anualidad</button>
-  <p class="muted">120 €/año es solo el valor inicial propuesto; déjalo en el importe que decidas.</p></section>
+  <button class="soft" onclick="saveSubscription()">Guardar suscripción</button>
+  <p class="muted">Precio decidido: 20 €/mes por urbanización.</p></section>
 
  <section class="card"><h2>Datos</h2><div class="grid">
   <div><label>Nombre</label>${txt("c_name",c.name)}</div>
@@ -536,7 +542,7 @@ function readEditor(){
  c.managementMode=$("c_mgmt").value;c.debtBlockMode=$("c_debt").value;
  c.debtBlockAmount=+$("c_debtamt").value;c.debtBlockAfterDays=+$("c_debtdays").value;
  c.paymentConcept=$("c_concept").value;c.rules=$("c_rules").value;
- c.subscriptionAmountYear=+$("c_sub_amount").value;c.subscriptionStatus=$("c_sub_status").value;
+ c.subscriptionAmountMonth=Math.max(0,+$("c_sub_amount").value||0);c.subscriptionAmountYear=c.subscriptionAmountMonth*12;c.subscriptionStatus=$("c_sub_status").value;
  c.zones.forEach((z,i)=>{
   z.name=$(`z_${i}_name`).value.trim();z.type=$(`z_${i}_type`).value;
   z.fee=Math.max(0,+$("z_"+i+"_fee").value||0);z.deposit=Math.max(0,+$("z_"+i+"_deposit").value||0);z.allowedDays=[0,1,2,3,4,5,6].filter(di=>$("zd_"+i+"_"+di)?.checked);
@@ -556,8 +562,8 @@ function removeZone(i){readEditor();edit.cfg.zones.splice(i,1);renderEditor()}
 function addTurn(i){readEditor();edit.cfg.zones[i].turns.push({id:uid(),label:"Turno",start:"10:00",end:"14:00"});renderEditor()}
 function removeTurn(i,j){readEditor();edit.cfg.zones[i].turns.splice(j,1);renderEditor()}
 async function saveSubscription(){try{readEditor();await saveDraft(true);
- const r=await rpc("studio_save_subscription",{p_urba:edit.id,p_amount:+$("c_sub_amount").value,p_status:$("c_sub_status").value});
- await loadState();openEditor(edit.id);toast(r.renews_on?"Anualidad guardada. Renovación "+r.renews_on:"Anualidad guardada en el borrador; nacerá al publicar")}catch(e){toast(errText(e))}}
+ const r=await rpc("studio_save_subscription",{p_urba:edit.id,p_amount:(+$("c_sub_amount").value||0)*12,p_status:$("c_sub_status").value});
+ await loadState();openEditor(edit.id);toast(r.renews_on?"Suscripción guardada. Renovación "+r.renews_on:"Suscripción guardada en el borrador; nacerá al publicar")}catch(e){toast(errText(e))}}
 async function saveDraft(silent){
  const c=readEditor();
  const r=await rpc("studio_save_draft",{p_id:edit.id,p_firm:edit.firm_id,p_config:c,p_manager_email:""});
@@ -571,7 +577,7 @@ async function publish(){
   if(errs.length){toast("No se puede publicar: "+errs[0]);renderEditor();return}
   await saveDraft(true);
   const r=await rpc("studio_publish",{p_id:edit.id});
-  await loadState();renderEditor();toast("Publicada la versión "+r.version+". Anualidad: "+money(r.subscription?.amount_year??edit.cfg.subscriptionAmountYear??120)+"/año.");
+  await loadState();renderEditor();toast("Publicada la versión "+r.version+". Suscripción: "+money(subscriptionMonthlyAmount(r.subscription||{status:edit.cfg.subscriptionStatus,amount_year:edit.cfg.subscriptionAmountYear}))+"/mes.");
  }catch(e){toast(errText(e))}finally{busy=false}
 }
 async function rollback(v){
