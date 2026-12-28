@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CommonNest Studio · v2.4</title><meta name="theme-color" content="#102f4a">
+<title>CommonNest Studio · v2.5</title><meta name="theme-color" content="#102f4a">
 <style>
 *{box-sizing:border-box}html{overflow-x:hidden}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 15% -10%,#315f83 0,transparent 60%),linear-gradient(180deg,#183a56,#274b68 45%,#1d3d59);color:#17324a;padding-bottom:42px;min-height:100vh}
 #topbar{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,#123650,#0e2c44);box-shadow:0 5px 0 rgba(5,25,42,.55),0 14px 28px rgba(0,0,0,.28)}
@@ -27,8 +27,9 @@ label{font-weight:850;font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;a
 .firmcard{position:relative;overflow:hidden;padding-top:22px}.firmcard:before{content:"";position:absolute;inset:0 0 auto;height:10px;background:var(--firm)}.firmcard h2{font-size:24px}.firmmeta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}.firm0{--firm:linear-gradient(90deg,#1677d2,#35c46d)}.firm1{--firm:linear-gradient(90deg,#7b4bd6,#35a2ff)}.firm2{--firm:linear-gradient(90deg,#f28c00,#f2c900)}.firm3{--firm:linear-gradient(90deg,#e5487c,#7b4bd6)}.firm4{--firm:linear-gradient(90deg,#0097a7,#35c46d)}.firm5{--firm:linear-gradient(90deg,#e5483c,#f28c00)}
 .subbar{position:sticky;top:62px;z-index:50}.urba{border-top:1px solid #c9deee;padding:13px 0}.urba:first-of-type{border-top:0}.empty{text-align:center;padding:24px 14px}.activity p{margin:7px 0}
 @media(max-width:640px){main{padding:10px}.card{padding:14px;border-radius:17px}h1{font-size:24px}.subtitle{display:none}header{padding:9px 12px}.logo{font-size:19px}.subbar{top:52px}input,select,textarea{font-size:16px}button{min-height:48px;padding:11px 13px}.actions button{flex:1 1 140px}}
+main{max-width:1180px;padding:10px}.card{padding:12px;margin:8px 0;border-radius:14px}h1{font-size:22px}h2{font-size:18px}button{min-height:38px;padding:8px 12px;border-radius:11px}input,select,textarea{padding:8px;margin:3px 0 8px}.firmcard h2{font-size:20px}.urba{padding:10px 0}.urba b,.urba h3{font-size:20px}
 </style></head><body>
-<div id="topbar"><header><div><div class="logo">Common<span>Nest</span> Studio</div><div class="subtitle">Solo desarrollador · crear urbanizaciones sin tocar código</div></div><span class="badge">v2.4</span></header></div>
+<div id="topbar"><header><div><div class="logo">Common<span>Nest</span> Studio</div><div class="subtitle">Solo desarrollador · crear urbanizaciones sin tocar código</div></div><span class="badge">v2.5</span></header></div>
 <main id="app"><section class="card"><h1>Cargando…</h1></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -203,13 +204,10 @@ function render(){
    <div class="actions"><button class="green" onclick="openFirm('${f.id}')">Urbanizaciones</button>
    <button class="soft" onclick="editFirm('${f.id}')">Editar</button></div></article>`;
  }).join("");
- $("app").innerHTML=`<section class="card hero"><div class="row"><div class="grow"><h1>Administraciones de fincas</h1>
-  <p class="muted">Sesión: ${esc(who.email)} · Entra en una administración para ver solo sus urbanizaciones.</p></div>
-  <button class="soft" onclick="logout()">Salir</button></div>
-  <button class="green" onclick="editFirm()">Nueva administración</button></section>
+ $("app").innerHTML=`<div class="row"><p class="muted grow">Sesión: ${esc(who.email)}</p><button class="soft" onclick="logout()">Salir</button></div>
   ${firms?`<section class="firmgrid">${firms}</section>`
    :'<section class="card notice empty"><h2>Empieza creando una administración</h2><p class="muted">Después entrarás en ella para crear sus urbanizaciones.</p></section>'}
-  <section class="card"><div class="row"><h2 class="grow">Administradores</h2><button class="green" onclick="editFirmAdmin()">Añadir administrador</button></div>
+  <section class="card"><div class="row"><h2 class="grow">Administradores</h2><button class="soft" onclick="editFirm()">Nueva administración</button><button class="green" onclick="editFirmAdmin()">Añadir administrador</button></div>
   ${(state.firm_members||[]).length?(state.firm_members||[]).map(m=>adminRowHtml(m,true)).join(""):'<p class="muted">Sin administradores.</p>'}
   </section>
   <section class="card"><h2>Solicitudes recibidas</h2>
