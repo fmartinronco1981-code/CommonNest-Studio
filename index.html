@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CommonNest Studio · v2.0</title><meta name="theme-color" content="#102f4a">
+<title>CommonNest Studio · v2.1</title><meta name="theme-color" content="#102f4a">
 <style>
 *{box-sizing:border-box}html{overflow-x:hidden}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 15% -10%,#315f83 0,transparent 60%),linear-gradient(180deg,#183a56,#274b68 45%,#1d3d59);color:#17324a;padding-bottom:42px;min-height:100vh}
 #topbar{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,#123650,#0e2c44);box-shadow:0 5px 0 rgba(5,25,42,.55),0 14px 28px rgba(0,0,0,.28)}
@@ -28,7 +28,7 @@ label{font-weight:850;font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;a
 .subbar{position:sticky;top:62px;z-index:50}.urba{border-top:1px solid #c9deee;padding:13px 0}.urba:first-of-type{border-top:0}.empty{text-align:center;padding:24px 14px}.activity p{margin:7px 0}
 @media(max-width:640px){main{padding:10px}.card{padding:14px;border-radius:17px}h1{font-size:24px}.subtitle{display:none}header{padding:9px 12px}.logo{font-size:19px}.subbar{top:52px}input,select,textarea{font-size:16px}button{min-height:48px;padding:11px 13px}.actions button{flex:1 1 140px}}
 </style></head><body>
-<div id="topbar"><header><div><div class="logo">Common<span>Nest</span> Studio</div><div class="subtitle">Solo desarrollador · crear urbanizaciones sin tocar código</div></div><span class="badge">v2.0</span></header></div>
+<div id="topbar"><header><div><div class="logo">Common<span>Nest</span> Studio</div><div class="subtitle">Solo desarrollador · crear urbanizaciones sin tocar código</div></div><span class="badge">v2.1</span></header></div>
 <main id="app"><section class="card"><h1>Cargando…</h1></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -347,19 +347,24 @@ function deleteFirmDialog(firmId){
   <p><b>${esc(f.name)}</b></p>
   <p>Publicadas/comunidades reales: <b>${published}</b><br>Borradores: <b>${drafts}</b><br>Solicitudes pendientes: <b>${reqs}</b><br>Suscripciones: <b>${subs}</b></p>
   ${blocked?'<p><b>No se puede eliminar:</b> tiene datos reales o suscripciones. No se borrará nada.</p>':`
-  ${(drafts||reqs)?`<label><input type="checkbox" id="delFirmDrafts" style="width:auto"> Borrar también esos borradores y solicitudes de prueba</label>`:""}
-  <label>Escribe el nombre exacto para confirmar</label><input id="delFirmName" placeholder="${esc(f.name)}">`}
+  ${(drafts||reqs)?`<label><input type="checkbox" id="delFirmDrafts" checked style="width:auto"> Borrar también esos borradores y solicitudes de prueba</label>`:""}
+  <label>Escribe el nombre exacto para confirmar</label><input id="delFirmName" placeholder="${esc(f.name)}"><p id="delFirmError" style="color:#b91c1c;font-weight:700"></p>`}
   <div class="row">${blocked?"":`<button class="danger" onclick="deleteFirm('${firmId}')">Eliminar definitivamente</button>`}
   <button class="soft" onclick="closeModal()">Cancelar</button></div>`);
 }
 async function deleteFirm(firmId){
- const f=state.firms.find(x=>x.id===firmId);
+ const f=state.firms.find(x=>x.id===firmId);if(!f)return;
  const typed=$("delFirmName")?.value||"";
- if(typed!==f.name)return toast("Escribe el nombre exacto de la administración");
- const delDrafts=!!$("delFirmDrafts")?.checked;
- try{await rpc("studio_delete_firm",{p_firm:firmId,p_confirm_name:typed,p_delete_drafts:delDrafts});
-  closeModal();view={name:"home"};await loadState();render();toast("Administración eliminada")}
- catch(e){toast(errText(e))}
+ const errBox=$("delFirmError");
+ const showErr=m=>{if(errBox)errBox.textContent=m;toast(m)};
+ if(typed!==f.name)return showErr("Escribe el nombre exacto de la administración: "+f.name);
+ const delDrafts=$("delFirmDrafts")?!!$("delFirmDrafts").checked:true;
+ const btn=document.querySelector('#modal .danger');if(btn){btn.disabled=true;btn.textContent="Eliminando…"}
+ try{const r=await rpc("studio_delete_administration",{p_firm:firmId,p_confirm_name:typed,p_delete_drafts:delDrafts});
+  await loadState();
+  if(state.firms.some(x=>x.id===firmId))throw new Error("El servidor respondió pero la administración sigue existiendo. No se ha borrado.");
+  closeModal();view={name:"home"};render();toast("Administración eliminada: "+(r?.name||f.name))}
+ catch(e){if(btn){btn.disabled=false;btn.textContent="Eliminar definitivamente"}showErr("No se ha borrado: "+errText(e))}
 }
 
 function deleteUrbanisationDialog(id){
