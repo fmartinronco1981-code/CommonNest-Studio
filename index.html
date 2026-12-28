@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CommonNest Studio · v1.9</title><meta name="theme-color" content="#102f4a">
+<title>CommonNest Studio · v2.0</title><meta name="theme-color" content="#102f4a">
 <style>
 *{box-sizing:border-box}html{overflow-x:hidden}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 15% -10%,#315f83 0,transparent 60%),linear-gradient(180deg,#183a56,#274b68 45%,#1d3d59);color:#17324a;padding-bottom:42px;min-height:100vh}
 #topbar{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,#123650,#0e2c44);box-shadow:0 5px 0 rgba(5,25,42,.55),0 14px 28px rgba(0,0,0,.28)}
@@ -28,7 +28,7 @@ label{font-weight:850;font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;a
 .subbar{position:sticky;top:62px;z-index:50}.urba{border-top:1px solid #c9deee;padding:13px 0}.urba:first-of-type{border-top:0}.empty{text-align:center;padding:24px 14px}.activity p{margin:7px 0}
 @media(max-width:640px){main{padding:10px}.card{padding:14px;border-radius:17px}h1{font-size:24px}.subtitle{display:none}header{padding:9px 12px}.logo{font-size:19px}.subbar{top:52px}input,select,textarea{font-size:16px}button{min-height:48px;padding:11px 13px}.actions button{flex:1 1 140px}}
 </style></head><body>
-<div id="topbar"><header><div><div class="logo">Common<span>Nest</span> Studio</div><div class="subtitle">Solo desarrollador · crear urbanizaciones sin tocar código</div></div><span class="badge">v1.9</span></header></div>
+<div id="topbar"><header><div><div class="logo">Common<span>Nest</span> Studio</div><div class="subtitle">Solo desarrollador · crear urbanizaciones sin tocar código</div></div><span class="badge">v2.0</span></header></div>
 <main id="app"><section class="card"><h1>Cargando…</h1></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -234,7 +234,7 @@ function renderFirm(firmId){
   ${urbas.length?urbas.map(u=>`<div class="urba row"><div class="grow"><b>${esc(u.name)}</b><br>
    <span class="pill ${u.status==="published"?"free":"pending"}">${u.status==="published"?"Publicada v"+u.published_version:"Borrador sin publicar"}</span>
 </div>
-   <button onclick="openEditor('${u.id}')">Abrir</button></div>`).join("")
+   <button onclick="openEditor('${u.id}')">Abrir</button> <button class="danger" onclick="deleteUrbanisationDialog('${u.id}')">Eliminar urbanización</button></div>`).join("")
    :'<div class="empty"><h2>Sin urbanizaciones todavía</h2><p class="muted">Crea la primera o vincula una comunidad que ya exista en CommonNest.</p></div>'}
   <section class="card"><h2>Solicitudes de urbanización</h2>
    ${(()=>{const reqs=(state.requests||[]).filter(r=>r.firm_id===firmId&&r.status!=="published");
@@ -362,6 +362,26 @@ async function deleteFirm(firmId){
  catch(e){toast(errText(e))}
 }
 
+function deleteUrbanisationDialog(id){
+ const u=state.urbanisations.find(x=>x.id===id);if(!u)return;
+ const warn=u.name.trim().toUpperCase()==="ESCALONIA 15"?'<p><b>Ojo:</b> es ESCALONIA 15. Solo bórrala si estás seguro; no hay vuelta atrás.</p>':"";
+ modal(`<h2>Eliminar urbanización</h2>
+  <p><b>${esc(u.name)}</b></p>
+  <p>${u.community_id?"Está publicada: se borrará también la comunidad real de CommonNest con sus vecinos, reservas y datos.":"Es un borrador sin publicar: se borrará solo el borrador de Studio."}</p>
+  ${warn}<p>Esta acción no se puede deshacer. Haz copia antes si la necesitas.</p>
+  <label>Escribe el nombre exacto para confirmar</label><input id="delUrbaName" placeholder="${esc(u.name)}">
+  <div class="row"><button class="danger" onclick="deleteUrbanisation('${id}')">Eliminar definitivamente</button>
+  <button class="soft" onclick="closeModal()">Cancelar</button></div>`);
+}
+async function deleteUrbanisation(id){
+ const u=state.urbanisations.find(x=>x.id===id);if(!u)return;
+ const typed=$("delUrbaName")?.value||"";
+ if(typed!==u.name)return toast("Escribe el nombre exacto de la urbanización");
+ try{await rpc("studio_delete_community",{p_id:id,p_confirm_name:typed});
+  closeModal();view={name:"firm",firmId:u.firm_id};await loadState();render();toast("Urbanización eliminada")}
+ catch(e){toast(errText(e))}
+}
+
 function modal(html){const m=document.createElement("div");m.className="modal";m.id="modal";
  m.innerHTML=`<div class="sheet">${html}</div>`;document.body.appendChild(m)}
 function closeModal(){$("modal")?.remove()}
@@ -471,7 +491,7 @@ function renderEditor(){
    :'<div class="card ok"><b>Configuración coherente.</b> Puedes guardar el borrador o publicar.</div>'}
   <div class="row"><button class="soft" onclick="saveDraft()">Guardar borrador</button>
   <button class="amber" onclick="preview()">Vista previa</button>
-  <button class="green" onclick="publish()">Publicar</button></div></section>
+  <button class="green" onclick="publish()">Publicar</button> <button class="danger" onclick="deleteUrbanisationDialog(edit.id)">Eliminar urbanización</button></div></section>
 
  ${c.requestInfo?`<section class="card notice"><h2>Datos de la solicitud</h2>
   <p><b>Dirección:</b> ${esc(c.requestInfo.address||"—")} · <b>Viviendas aprox.:</b> ${c.requestInfo.homesApprox??"—"}<br>
