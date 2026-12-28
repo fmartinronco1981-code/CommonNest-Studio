@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CommonNest Studio · v1.8</title><meta name="theme-color" content="#102f4a">
+<title>CommonNest Studio · v1.9</title><meta name="theme-color" content="#102f4a">
 <style>
 *{box-sizing:border-box}html{overflow-x:hidden}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 15% -10%,#315f83 0,transparent 60%),linear-gradient(180deg,#183a56,#274b68 45%,#1d3d59);color:#17324a;padding-bottom:42px;min-height:100vh}
 #topbar{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,#123650,#0e2c44);box-shadow:0 5px 0 rgba(5,25,42,.55),0 14px 28px rgba(0,0,0,.28)}
@@ -28,7 +28,7 @@ label{font-weight:850;font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;a
 .subbar{position:sticky;top:62px;z-index:50}.urba{border-top:1px solid #c9deee;padding:13px 0}.urba:first-of-type{border-top:0}.empty{text-align:center;padding:24px 14px}.activity p{margin:7px 0}
 @media(max-width:640px){main{padding:10px}.card{padding:14px;border-radius:17px}h1{font-size:24px}.subtitle{display:none}header{padding:9px 12px}.logo{font-size:19px}.subbar{top:52px}input,select,textarea{font-size:16px}button{min-height:48px;padding:11px 13px}.actions button{flex:1 1 140px}}
 </style></head><body>
-<div id="topbar"><header><div><div class="logo">Common<span>Nest</span> Studio</div><div class="subtitle">Solo desarrollador · crear urbanizaciones sin tocar código</div></div><span class="badge">v1.8</span></header></div>
+<div id="topbar"><header><div><div class="logo">Common<span>Nest</span> Studio</div><div class="subtitle">Solo desarrollador · crear urbanizaciones sin tocar código</div></div><span class="badge">v1.9</span></header></div>
 <main id="app"><section class="card"><h1>Cargando…</h1></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -79,7 +79,7 @@ function normalizeConfig(c,managerEmail=""){
   delete z.lightsFrom;delete z.lightsFeePerHour;
   z.hourExtras.forEach(x=>{x.id??=uid();x.type=x.type==="percent"?"percent":"fixed";x.value=+x.value||0;x.label=x.label||"Extra";x.days=Array.isArray(x.days)&&x.days.length?x.days:[0,1,2,3,4,5,6]});
  });
- c.homes=c.homes&&typeof c.homes==="object"?c.homes:{portales:[],pisos:[]};c.homes.portales=Array.isArray(c.homes.portales)?c.homes.portales:[];c.homes.pisos=Array.isArray(c.homes.pisos)?c.homes.pisos:[];
+ c.neighbors=Array.isArray(c.neighbors)?c.neighbors:[];c.homes=c.homes&&typeof c.homes==="object"?c.homes:{portales:[],pisos:[]};c.homes.portales=Array.isArray(c.homes.portales)?c.homes.portales:[];c.homes.pisos=Array.isArray(c.homes.pisos)?c.homes.pisos:[];
  c.adminEmail="";
  c.subscriptionStatus=c.subscriptionStatus||"Pendiente";
  if(+c.subscriptionAmountMonth>0){c.subscriptionAmountYear=(+c.subscriptionAmountMonth)*12}
@@ -119,7 +119,7 @@ function baseConfig(name){return{name:name||"Nueva urbanización",color:"blue",i
  cancellationDays:7,paymentHours:48,managementMode:"auto",confirmer:"admin",oneTurnPerDay:true,
  monthlyDueDays:7,debtBlockMode:"manual",debtBlockAmount:0,
  debtBlockAfterDays:0,paymentConcept:"Reserva zona común",subscriptionAmountMonth:20,subscriptionAmountYear:240,subscriptionStatus:"Pendiente",
- homes:{portales:[],pisos:[]},rules:"Dejar la zona limpia y recogida, respetar los horarios y hacerse responsable de los invitados y de cualquier daño.",
+ homes:{portales:[],pisos:[]},neighbors:[],rules:"Dejar la zona limpia y recogida, respetar los horarios y hacerse responsable de los invitados y de cualquier daño.",
  privacy:"Datos solo para gestionar las reservas de la comunidad.",zones:[]}}
 function salaZone(){return{id:uid(),name:"Sala común",type:"turns",fee:50,deposit:100,allowedDays:[0,1,2,3,4,5,6],
  openTime:"09:00",closeTime:"22:00",advanceDays:null,marginEnabled:true,hourExtras:[],durations:[60,90],
@@ -140,7 +140,7 @@ function templateConfig(kind,name){
 }
 function cloneConfig(src,name){
  const c=JSON.parse(JSON.stringify(src||baseConfig(name)));
- c.subscriptionStatus="Pendiente";c.subscriptionAmountMonth=20;c.subscriptionAmountYear=240;
+ c.neighbors=[];c.subscriptionStatus="Pendiente";c.subscriptionAmountMonth=20;c.subscriptionAmountYear=240;
  c.name=name||((c.name||"Urbanización")+" (copia)");
  (c.zones||[]).forEach(z=>{z.id=uid();(z.turns||[]).forEach(t=>t.id=uid());(z.hourExtras||[]).forEach(x=>x.id=uid())});
  return normalizeConfig(c);
@@ -500,6 +500,15 @@ function renderEditor(){
  </section>
 
  <section class="card"><h2>Portales y pisos</h2><p class="muted">Uno por línea. Añade, modifica o borra líneas. El vecino elegirá portal y piso de estas listas al darle de alta. Déjalo vacío si aún no los sabes.</p><div class="grid"><div><label>Portales</label><textarea id="c_portales" rows="8" placeholder="Portal 1&#10;Portal 2">${esc((c.homes?.portales||[]).join("\n"))}</textarea></div><div><label>Pisos</label><textarea id="c_pisos" rows="8" placeholder="Bajo A&#10;1º A&#10;1º B">${esc((c.homes?.pisos||[]).join("\n"))}</textarea></div></div></section>
+ <section class="card"><h2>Vecinos por CSV</h2>
+ <p class="muted">Columnas: <b>nombre;portal;piso;email;tipo</b> (separador ; o ,). Se guardan en esta urbanización y al publicar llegan a CommonNest como vecinos invitados. Ahora hay <b>${(c.neighbors||[]).length}</b> vecino(s) en el borrador.</p>
+ <label><input type="checkbox" id="csvSegundo" style="width:auto"> Permitir segundo correo en piso ya ocupado</label>
+ <input type="file" id="csvFile" accept="*/*" onchange="previewNeighborsCsv(this)">
+ <div id="csvPreview"></div>
+ ${(c.neighbors||[]).length?`<div class="row"><button class="soft" onclick="importNeighborsNow()">Enviar vecinos a CommonNest ahora</button>
+ <button class="danger" onclick="clearNeighbors()">Vaciar vecinos del borrador</button></div>
+ <p class="muted">Enviar ahora solo funciona si la urbanización ya está publicada. Si no, se envían al publicar.</p>`:""}
+ </section>
  <section class="card"><h2>Normas comunes y de sala común</h2><p class="muted">Precio, fianza y días están solo en cada zona. Pádel: primero que solicita, con su antelación en su zona.</p><div class="grid">
   <div><label>Antelación máxima de sala (días)</label>${num("c_advance",c.advanceDays)}</div>
   <div><label>Margen de confirmación de sala (días)</label>${num("c_priority",c.priorityDays)}</div>
@@ -579,7 +588,8 @@ async function publish(){
   if(errs.length){toast("No se puede publicar: "+errs[0]);renderEditor();return}
   await saveDraft(true);
   const r=await rpc("studio_publish",{p_id:edit.id});
-  await loadState();renderEditor();toast("Publicada la versión "+r.version+". Suscripción: "+money(subscriptionMonthlyAmount(r.subscription||{status:edit.cfg.subscriptionStatus,amount_year:edit.cfg.subscriptionAmountYear}))+"/mes.");
+  let imp=null;try{imp=await rpc("studio_import_neighbors",{p_id:edit.id})}catch(e){toast("Publicada, pero vecinos no enviados: "+errText(e))}
+  await loadState();renderEditor();toast("Publicada la versión "+r.version+(imp?". Vecinos: "+(imp.insertados??0)+" nuevos, "+(imp.ya_estaban??0)+" ya estaban":"")+". Suscripción: "+money(subscriptionMonthlyAmount(r.subscription||{status:edit.cfg.subscriptionStatus,amount_year:edit.cfg.subscriptionAmountYear}))+"/mes.");
  }catch(e){toast(errText(e))}finally{busy=false}
 }
 async function rollback(v){
@@ -604,6 +614,62 @@ function preview(){
   ${errs.length?`<div class="card err"><b>No se puede publicar:</b>${errs.map(e=>`<p>• ${esc(e)}</p>`).join("")}</div>`
    :'<div class="card ok"><b>Coherente.</b> Lista para publicar.</div>'}
   <button class="soft" onclick="closeModal()">Cerrar</button>`);
+}
+
+let csvPending=null;
+const csvKey=n=>[n.portal,n.piso,String(n.email||"").toLowerCase()].join("|").toLowerCase();
+const csvHomeKey=n=>[n.portal,n.piso].join("|").toLowerCase();
+function parseNeighborsCsv(text){
+ const lines=String(text||"").replace(/^\uFEFF/,"").split(/\r?\n/).filter(x=>x.trim());
+ if(!lines.length)return{rows:[],errors:["Archivo vacío"]};
+ const delim=lines[0].includes(";")?";":",";
+ const head=lines[0].split(delim).map(x=>x.trim().toLowerCase());
+ const idx={};["nombre","portal","piso","email","tipo"].forEach(k=>idx[k]=head.indexOf(k));
+ const hasHead=idx.nombre>=0&&idx.email>=0;
+ const rows=[],errors=[],seen=new Set(),homes=new Map();
+ (edit.cfg.neighbors||[]).forEach(n=>{seen.add(csvKey(n));homes.set(csvHomeKey(n),String(n.email||"").toLowerCase())});
+ const segundo=!!$("csvSegundo")?.checked;
+ lines.slice(hasHead?1:0).forEach((line,i)=>{
+  const f=line.split(delim).map(x=>x.trim().replace(/^"|"$/g,""));
+  const get=k=>hasHead?(f[idx[k]]||""):(f[["nombre","portal","piso","email","tipo"].indexOf(k)]||"");
+  const n={nombre:get("nombre"),portal:get("portal"),piso:get("piso"),email:get("email").toLowerCase(),tipo:get("tipo")||"inquilino",segundo};
+  const ln=i+(hasHead?2:1);
+  if(!n.nombre||!n.portal||!n.piso||!n.email.includes("@")){errors.push("Línea "+ln+": falta nombre, portal, piso o email válido");return}
+  if(seen.has(csvKey(n))){errors.push("Línea "+ln+": duplicado portal+piso+email ("+n.email+")");return}
+  const occ=homes.get(csvHomeKey(n));
+  if(occ&&occ!==n.email&&!segundo){errors.push("Línea "+ln+": Piso ya de alta. Contactar con administrador. ("+n.portal+" "+n.piso+")");return}
+  seen.add(csvKey(n));if(!occ)homes.set(csvHomeKey(n),n.email);rows.push(n);
+ });
+ return{rows,errors};
+}
+async function previewNeighborsCsv(input){
+ const file=input.files&&input.files[0];if(!file)return;
+ try{readEditor();const text=await file.text();const r=parseNeighborsCsv(text);csvPending=r.rows;
+  $("csvPreview").innerHTML=`<div class="preview"><b>Vista previa:</b> ${r.rows.length} vecino(s) válidos · ${r.errors.length} error(es)/duplicado(s)
+  ${r.rows.slice(0,8).map(n=>`<p>• ${esc(n.nombre)} · Portal ${esc(n.portal)} · ${esc(n.piso)} · ${esc(n.email)}</p>`).join("")}
+  ${r.rows.length>8?`<p class="muted">… y ${r.rows.length-8} más</p>`:""}
+  ${r.errors.slice(0,12).map(e=>`<p>⚠ ${esc(e)}</p>`).join("")}
+  ${r.errors.length>12?`<p class="muted">… y ${r.errors.length-12} errores más</p>`:""}
+  ${r.rows.length?'<button class="green" onclick="confirmNeighborsCsv()">Confirmar importación al borrador</button>':""}</div>`;
+ }catch(e){toast(errText(e))}
+}
+async function confirmNeighborsCsv(){
+ if(!csvPending||!csvPending.length)return toast("No hay vecinos válidos que importar");
+ readEditor();edit.cfg.neighbors=[...(edit.cfg.neighbors||[]),...csvPending];
+ const portales=new Set(edit.cfg.homes.portales),pisos=new Set(edit.cfg.homes.pisos);
+ csvPending.forEach(n=>{portales.add(/^portal/i.test(n.portal)?n.portal:"Portal "+n.portal);pisos.add(n.piso)});
+ edit.cfg.homes={portales:[...portales],pisos:[...pisos]};
+ const n=csvPending.length;csvPending=null;
+ try{await saveDraft(true);renderEditor();toast(n+" vecino(s) guardados en el borrador. Se enviarán a CommonNest al publicar.");
+ }catch(e){toast(errText(e))}
+}
+function clearNeighbors(){if(!confirm("¿Vaciar los vecinos del borrador de Studio? No borra vecinos ya publicados en CommonNest."))return;
+ readEditor();edit.cfg.neighbors=[];saveDraft(true).then(()=>{renderEditor();toast("Vecinos del borrador vaciados")}).catch(e=>toast(errText(e)))}
+async function importNeighborsNow(){
+ try{readEditor();await saveDraft(true);
+  const r=await rpc("studio_import_neighbors",{p_id:edit.id});
+  toast("Vecinos en CommonNest: "+(r.insertados??0)+" nuevos, "+(r.ya_estaban??0)+" ya estaban, "+(r.ocupados??0)+" pisos ocupados");
+ }catch(e){toast(errText(e))}
 }
 boot();
 </script></body></html>
