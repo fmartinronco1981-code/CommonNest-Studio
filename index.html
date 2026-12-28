@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CommonNest Studio · v1.7</title><meta name="theme-color" content="#102f4a">
+<title>CommonNest Studio · v1.8</title><meta name="theme-color" content="#102f4a">
 <style>
 *{box-sizing:border-box}html{overflow-x:hidden}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 15% -10%,#315f83 0,transparent 60%),linear-gradient(180deg,#183a56,#274b68 45%,#1d3d59);color:#17324a;padding-bottom:42px;min-height:100vh}
 #topbar{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,#123650,#0e2c44);box-shadow:0 5px 0 rgba(5,25,42,.55),0 14px 28px rgba(0,0,0,.28)}
@@ -28,7 +28,7 @@ label{font-weight:850;font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;a
 .subbar{position:sticky;top:62px;z-index:50}.urba{border-top:1px solid #c9deee;padding:13px 0}.urba:first-of-type{border-top:0}.empty{text-align:center;padding:24px 14px}.activity p{margin:7px 0}
 @media(max-width:640px){main{padding:10px}.card{padding:14px;border-radius:17px}h1{font-size:24px}.subtitle{display:none}header{padding:9px 12px}.logo{font-size:19px}.subbar{top:52px}input,select,textarea{font-size:16px}button{min-height:48px;padding:11px 13px}.actions button{flex:1 1 140px}}
 </style></head><body>
-<div id="topbar"><header><div><div class="logo">Common<span>Nest</span> Studio</div><div class="subtitle">Solo desarrollador · crear urbanizaciones sin tocar código</div></div><span class="badge">v1.7</span></header></div>
+<div id="topbar"><header><div><div class="logo">Common<span>Nest</span> Studio</div><div class="subtitle">Solo desarrollador · crear urbanizaciones sin tocar código</div></div><span class="badge">v1.8</span></header></div>
 <main id="app"><section class="card"><h1>Cargando…</h1></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -79,6 +79,7 @@ function normalizeConfig(c,managerEmail=""){
   delete z.lightsFrom;delete z.lightsFeePerHour;
   z.hourExtras.forEach(x=>{x.id??=uid();x.type=x.type==="percent"?"percent":"fixed";x.value=+x.value||0;x.label=x.label||"Extra";x.days=Array.isArray(x.days)&&x.days.length?x.days:[0,1,2,3,4,5,6]});
  });
+ c.homes=c.homes&&typeof c.homes==="object"?c.homes:{portales:[],pisos:[]};c.homes.portales=Array.isArray(c.homes.portales)?c.homes.portales:[];c.homes.pisos=Array.isArray(c.homes.pisos)?c.homes.pisos:[];
  c.adminEmail="";
  c.subscriptionStatus=c.subscriptionStatus||"Pendiente";
  if(+c.subscriptionAmountMonth>0){c.subscriptionAmountYear=(+c.subscriptionAmountMonth)*12}
@@ -118,7 +119,7 @@ function baseConfig(name){return{name:name||"Nueva urbanización",color:"blue",i
  cancellationDays:7,paymentHours:48,managementMode:"auto",confirmer:"admin",oneTurnPerDay:true,
  monthlyDueDays:7,debtBlockMode:"manual",debtBlockAmount:0,
  debtBlockAfterDays:0,paymentConcept:"Reserva zona común",subscriptionAmountMonth:20,subscriptionAmountYear:240,subscriptionStatus:"Pendiente",
- rules:"Dejar la zona limpia y recogida, respetar los horarios y hacerse responsable de los invitados y de cualquier daño.",
+ homes:{portales:[],pisos:[]},rules:"Dejar la zona limpia y recogida, respetar los horarios y hacerse responsable de los invitados y de cualquier daño.",
  privacy:"Datos solo para gestionar las reservas de la comunidad.",zones:[]}}
 function salaZone(){return{id:uid(),name:"Sala común",type:"turns",fee:50,deposit:100,allowedDays:[0,1,2,3,4,5,6],
  openTime:"09:00",closeTime:"22:00",advanceDays:null,marginEnabled:true,hourExtras:[],durations:[60,90],
@@ -498,6 +499,7 @@ function renderEditor(){
 
  </section>
 
+ <section class="card"><h2>Portales y pisos</h2><p class="muted">Uno por línea. Añade, modifica o borra líneas. El vecino elegirá portal y piso de estas listas al darle de alta. Déjalo vacío si aún no los sabes.</p><div class="grid"><div><label>Portales</label><textarea id="c_portales" rows="8" placeholder="Portal 1&#10;Portal 2">${esc((c.homes?.portales||[]).join("\n"))}</textarea></div><div><label>Pisos</label><textarea id="c_pisos" rows="8" placeholder="Bajo A&#10;1º A&#10;1º B">${esc((c.homes?.pisos||[]).join("\n"))}</textarea></div></div></section>
  <section class="card"><h2>Normas comunes y de sala común</h2><p class="muted">Precio, fianza y días están solo en cada zona. Pádel: primero que solicita, con su antelación en su zona.</p><div class="grid">
   <div><label>Antelación máxima de sala (días)</label>${num("c_advance",c.advanceDays)}</div>
   <div><label>Margen de confirmación de sala (días)</label>${num("c_priority",c.priorityDays)}</div>
@@ -541,7 +543,7 @@ function readEditor(){
  c.cancellationDays=+$("c_cancel").value;c.paymentHours=+$("c_payhours").value;
  c.managementMode=$("c_mgmt").value;c.debtBlockMode=$("c_debt").value;
  c.debtBlockAmount=+$("c_debtamt").value;c.debtBlockAfterDays=+$("c_debtdays").value;
- c.paymentConcept=$("c_concept").value;c.rules=$("c_rules").value;
+ c.homes={portales:$("c_portales").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),pisos:$("c_pisos").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)};c.paymentConcept=$("c_concept").value;c.rules=$("c_rules").value;
  c.subscriptionAmountMonth=Math.max(0,+$("c_sub_amount").value||0);c.subscriptionAmountYear=c.subscriptionAmountMonth*12;c.subscriptionStatus=$("c_sub_status").value;
  c.zones.forEach((z,i)=>{
   z.name=$(`z_${i}_name`).value.trim();z.type=$(`z_${i}_type`).value;
