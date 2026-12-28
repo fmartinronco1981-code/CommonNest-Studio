@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CommonNest Studio · v2.3</title><meta name="theme-color" content="#102f4a">
+<title>CommonNest Studio · v2.4</title><meta name="theme-color" content="#102f4a">
 <style>
 *{box-sizing:border-box}html{overflow-x:hidden}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 15% -10%,#315f83 0,transparent 60%),linear-gradient(180deg,#183a56,#274b68 45%,#1d3d59);color:#17324a;padding-bottom:42px;min-height:100vh}
 #topbar{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,#123650,#0e2c44);box-shadow:0 5px 0 rgba(5,25,42,.55),0 14px 28px rgba(0,0,0,.28)}
@@ -28,7 +28,7 @@ label{font-weight:850;font-size:14px}.row{display:flex;gap:10px;flex-wrap:wrap;a
 .subbar{position:sticky;top:62px;z-index:50}.urba{border-top:1px solid #c9deee;padding:13px 0}.urba:first-of-type{border-top:0}.empty{text-align:center;padding:24px 14px}.activity p{margin:7px 0}
 @media(max-width:640px){main{padding:10px}.card{padding:14px;border-radius:17px}h1{font-size:24px}.subtitle{display:none}header{padding:9px 12px}.logo{font-size:19px}.subbar{top:52px}input,select,textarea{font-size:16px}button{min-height:48px;padding:11px 13px}.actions button{flex:1 1 140px}}
 </style></head><body>
-<div id="topbar"><header><div><div class="logo">Common<span>Nest</span> Studio</div><div class="subtitle">Solo desarrollador · crear urbanizaciones sin tocar código</div></div><span class="badge">v2.3</span></header></div>
+<div id="topbar"><header><div><div class="logo">Common<span>Nest</span> Studio</div><div class="subtitle">Solo desarrollador · crear urbanizaciones sin tocar código</div></div><span class="badge">v2.4</span></header></div>
 <main id="app"><section class="card"><h1>Cargando…</h1></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -80,6 +80,7 @@ function normalizeConfig(c,managerEmail=""){
   z.hourExtras.forEach(x=>{x.id??=uid();x.type=x.type==="percent"?"percent":"fixed";x.value=+x.value||0;x.label=x.label||"Extra";x.days=Array.isArray(x.days)&&x.days.length?x.days:[0,1,2,3,4,5,6]});
  });
  c.neighbors=Array.isArray(c.neighbors)?c.neighbors:[];c.services=Array.isArray(c.services)?c.services:[];c.services.forEach(s=>{s.id??=uid();s.category=s.category||"Otros";s.fee=+s.fee||0;s.status=s.status||"active"});c.homes=c.homes&&typeof c.homes==="object"?c.homes:{portales:[],pisos:[]};c.homes.portales=Array.isArray(c.homes.portales)?c.homes.portales:[];c.homes.pisos=Array.isArray(c.homes.pisos)?c.homes.pisos:[];
+ c.district=String(c.district||"").trim();c.address=String(c.address||(c.requestInfo&&c.requestInfo.address)||"").trim();
  c.adminEmail="";
  c.subscriptionStatus=c.subscriptionStatus||"Pendiente";
  if(+c.subscriptionAmountMonth>0){c.subscriptionAmountYear=(+c.subscriptionAmountMonth)*12}
@@ -114,7 +115,7 @@ function validateConfig(c){
  });
  return e;
 }
-function baseConfig(name){return{name:name||"Nueva urbanización",color:"blue",iban:"",adminEmail:"",
+function baseConfig(name){return{name:name||"Nueva urbanización",district:"",address:"",color:"blue",iban:"",adminEmail:"",
  advanceDays:30,priorityDays:14,allocationMode:"priority",annualLimit:2,
  cancellationDays:7,paymentHours:48,managementMode:"auto",confirmer:"admin",oneTurnPerDay:true,
  monthlyDueDays:7,debtBlockMode:"manual",debtBlockAmount:0,
@@ -140,7 +141,7 @@ function templateConfig(kind,name){
 }
 function cloneConfig(src,name){
  const c=JSON.parse(JSON.stringify(src||baseConfig(name)));
- c.neighbors=[];c.services=[];c.subscriptionStatus="Pendiente";c.subscriptionAmountMonth=20;c.subscriptionAmountYear=240;
+ c.neighbors=[];c.services=[];c.district="";c.address="";delete c.requestInfo;c.subscriptionStatus="Pendiente";c.subscriptionAmountMonth=20;c.subscriptionAmountYear=240;
  c.name=name||((c.name||"Urbanización")+" (copia)");
  (c.zones||[]).forEach(z=>{z.id=uid();(z.turns||[]).forEach(t=>t.id=uid());(z.hourExtras||[]).forEach(x=>x.id=uid())});
  return normalizeConfig(c);
@@ -520,7 +521,11 @@ function renderEditor(){
   <div><label>Color</label><select id="c_color">${["blue","green","purple","orange","pink","teal"].map(x=>
    `<option ${c.color===x?"selected":""}>${x}</option>`).join("")}</select></div>
   <div><label>IBAN de la comunidad</label>${txt("c_iban",c.iban)}</div>
+  <div><label>Distrito / municipio</label><input id="c_district" list="distritosPuente" value="${esc(c.district||"")}" placeholder="Ej.: Las Rozas"><datalist id="distritosPuente"><option value="Las Rozas"></option><option value="Pozuelo de Alarcón"></option><option value="Majadahonda"></option></datalist></div>
+  <div><label>Dirección de la urbanización</label>${txt("c_address",c.address||"")}</div>
  </div>
+ <p class="muted">Distrito y dirección se ven en HomeControlPro cuando una empleada elige en qué urbanizaciones aparecer, y al publicar se guardan en la comunidad. Pon la dirección de la urbanización, nunca datos personales.${c.district&&c.address?"":" <b>Falta distrito o dirección: sin ellos la empleada solo podrá encontrarla por el nombre.</b>"}</p>
+ ${u.community_id?'<button class="soft" onclick="saveLocationNow()">Guardar distrito/dirección ahora</button>':""}
 
  </section>
 
@@ -535,7 +540,7 @@ function renderEditor(){
  <p class="muted">Enviar ahora solo funciona si la urbanización ya está publicada. Si no, se envían al publicar.</p>`:""}
  </section>
  <section class="card"><h2>Servicios y empleadas</h2>
- <p class="muted">Los generas tú desde Studio. La administración no los gestiona en CommonNest: el vecino solo ve la información y, en empleadas, pasa a HomeControl Pro.</p>
+ <p class="muted">Los generas tú desde Studio. La administración no los gestiona en CommonNest: el vecino solo ve la información y, en empleadas, pasa a HomeControlPro. Las empleadas que se apuntan desde HomeControlPro aparecen solas en las urbanizaciones que elijan: no hay que crearlas aquí ni se borran al enviar estos servicios.</p>
  ${(c.services||[]).map((s,i)=>`<div class="card"><div class="grid">
   <div><label>Nombre</label><input id="svc_${i}_name" value="${esc(s.name||"")}"></div>
   <div><label>Categoría</label><select id="svc_${i}_cat">${["Empleadas de hogar","Fontanería","Electricidad","Limpieza","Jardinería","Reformas","Otros"].map(x=>`<option ${x===s.category?"selected":""}>${x}</option>`).join("")}</select></div>
@@ -587,7 +592,7 @@ function renderEditor(){
 function readEditor(){
  const c=edit.cfg;
  c.name=$("c_name").value.trim();edit.firm_id=$("c_firm").value;c.color=$("c_color").value;
- edit.manager_email="";c.iban=$("c_iban").value.trim();
+ edit.manager_email="";c.iban=$("c_iban").value.trim();c.district=$("c_district").value.trim();c.address=$("c_address").value.trim();
  c.adminEmail="";
  c.advanceDays=+$("c_advance").value;c.priorityDays=+$("c_priority").value;
  c.allocationMode=$("c_alloc").value;c.annualLimit=+$("c_limit").value;
@@ -620,6 +625,7 @@ async function saveSubscription(){try{readEditor();await saveDraft(true);
  await loadState();openEditor(edit.id);toast(r.renews_on?"Suscripción guardada. Renovación "+r.renews_on:"Suscripción guardada en el borrador; nacerá al publicar")}catch(e){toast(errText(e))}}
 function addService(){readEditor();edit.cfg.services.push({id:uid(),name:"",category:"Empleadas de hogar",phone:"",whatsapp:"",zone:"",availability:"",profiles:"",fee:0,status:"active",note:""});renderEditor()}
 function removeService(i){readEditor();edit.cfg.services.splice(i,1);renderEditor()}
+async function saveLocationNow(){try{readEditor();await saveDraft(true);const r=await rpc("studio_sync_community_location",{p_id:edit.id});toast("Distrito/dirección guardados: "+(r.district||"sin distrito")+(r.address?" · "+r.address:""))}catch(e){toast(errText(e))}}
 async function sendServicesNow(){try{readEditor();await saveDraft(true);const r=await rpc("studio_import_services",{p_id:edit.id});toast("Servicios enviados: "+(r.activos??0)+" activos")}catch(e){toast(errText(e))}}
 async function saveDraft(silent){
  const c=readEditor();
@@ -634,6 +640,7 @@ async function publish(){
   if(errs.length){toast("No se puede publicar: "+errs[0]);renderEditor();return}
   await saveDraft(true);
   const r=await rpc("studio_publish",{p_id:edit.id});
+  try{await rpc("studio_sync_community_location",{p_id:edit.id})}catch(e){toast("Publicada, pero distrito/dirección no guardados: ejecuta la migración del puente de empleadas")}
   let imp=null;try{await rpc("studio_import_services",{p_id:edit.id})}catch(e){toast("Publicada, pero servicios no enviados: "+errText(e))}try{imp=await rpc("studio_import_neighbors",{p_id:edit.id})}catch(e){toast("Publicada, pero vecinos no enviados: "+errText(e))}
   await loadState();renderEditor();toast("Publicada la versión "+r.version+(imp?". Vecinos: "+(imp.insertados??0)+" nuevos, "+(imp.ya_estaban??0)+" ya estaban":"")+". Suscripción: "+money(subscriptionMonthlyAmount(r.subscription||{status:edit.cfg.subscriptionStatus,amount_year:edit.cfg.subscriptionAmountYear}))+"/mes.");
  }catch(e){toast(errText(e))}finally{busy=false}
@@ -641,13 +648,14 @@ async function publish(){
 async function rollback(v){
  if(!confirm("¿Volver a la versión "+v+"? Se publicará como versión nueva y quedará en el historial."))return;
  try{const r=await rpc("studio_rollback",{p_id:edit.id,p_version:v});
+  try{await rpc("studio_sync_community_location",{p_id:edit.id})}catch(e){}
   await loadState();openEditor(edit.id);toast("Vuelta atrás hecha: ahora es la versión "+r.version)}
  catch(e){toast(errText(e))}
 }
 function preview(){
  const c=readEditor();const errs=validateConfig(c);
  modal(`<h2>Vista previa</h2>
-  <h3>Como lo ve el vecino</h3><div class="preview"><b>${esc(c.name)}</b>
+  <h3>Como lo ve el vecino</h3><div class="preview"><b>${esc(c.name)}</b>${c.district||c.address?`<br><span class="muted">${esc([c.district,c.address].filter(Boolean).join(" · "))}</span>`:""}
   ${c.zones.map(z=>`<p>• ${esc(z.name)} — ${z.type==="hourly"
     ?`${esc(z.openTime)} a ${esc(z.closeTime)}, duraciones ${(z.durations||[]).join("/")} min, ${z.fee||0} €`
     :(z.turns||[]).map(t=>esc(t.label)+" "+esc(t.start)+"–"+esc(t.end)).join(" · ")+`, ${z.fee||0} € + ${z.deposit??c.deposit} € fianza`}</p>`).join("")}
